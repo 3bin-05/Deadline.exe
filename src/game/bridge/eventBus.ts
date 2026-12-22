@@ -15,6 +15,7 @@ export interface GameEventMap {
   GAME_PAUSED: { paused: boolean };
   GAME_FINISHED: { endingId: string };
   CAMPAIGN_RESET: { mode: string };
+  LOAD_SAVED_SCENE: { scene: SceneId; x?: number; y?: number };
   INTERACT_PROMPT: { label: string; actionHint: string; objectId: string } | null;
   SCENE_READY: { scene: SceneId };
 }

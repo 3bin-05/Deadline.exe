@@ -5,6 +5,7 @@ import { InteractableManager } from '../entities/Interactable';
 import { NPC } from '../entities/NPC';
 import { Player } from '../entities/Player';
 import { ClockTicker } from '../systems/ClockTicker';
+import { AdaptiveQualityMonitor } from '../systems/AdaptiveQuality';
 import { audioManager } from '../systems/AudioSystem';
 import { getNPCsInScene } from '../systems/NPCSystem';
 import { deriveGameTime } from '../systems/TimeSystem';
@@ -19,6 +20,8 @@ export interface SpawnPoint {
 
 export interface RoomSceneInitData {
   spawnKey?: string;
+  customX?: number;
+  customY?: number;
 }
 
 export const SCENE_KEY_BY_ID: Record<SceneId, string> = {
@@ -39,6 +42,7 @@ export abstract class BaseRoomScene extends Phaser.Scene {
   private isTransitioning = false;
   private lightingOverlay?: Phaser.GameObjects.Rectangle;
   private weatherController?: WeatherEffectController;
+  private qualityMonitor = new AdaptiveQualityMonitor();
   private footstepCooldownMs = 0;
 
   protected abstract readonly sceneId: SceneId;
@@ -76,8 +80,12 @@ export abstract class BaseRoomScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
 
     const spawns = this.getSpawnPoints();
-    const spawn =
+    const fallbackSpawn =
       (data?.spawnKey && spawns[data.spawnKey]) || spawns.default || { x: 256, y: 200 };
+    const spawn =
+      data?.customX !== undefined && data?.customY !== undefined
+        ? { x: data.customX, y: data.customY }
+        : fallbackSpawn;
 
     this.player = new Player(this, spawn.x, spawn.y, 'player');
     if (this.wallsLayer) this.physics.add.collider(this.player, this.wallsLayer);
@@ -117,6 +125,9 @@ export abstract class BaseRoomScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       unsubTime();
+      if (this.player) {
+        useGameStore.getState().setPlayerPosition({ x: this.player.x, y: this.player.y });
+      }
       for (const npc of this.npcs) {
         npc.destroy();
       }
@@ -276,8 +287,9 @@ export abstract class BaseRoomScene extends Phaser.Scene {
     }
   }
 
-  override update(_time: number, delta: number): void {
+  override update(time: number, delta: number): void {
     this.clockTicker.tick(delta);
+    this.qualityMonitor.sample(delta, time);
     const blocked = useGameStore.getState().inputBlocked || this.isTransitioning;
     for (const npc of this.npcs) {
       npc.updateNPC(delta, blocked);

@@ -23,6 +23,16 @@ import {
   type TaskDefinition,
 } from '../game/systems/TaskSystem';
 import { CAMPAIGN_START_MINUTES, deriveGameTime } from '../game/systems/TimeSystem';
+import {
+  clearSaveInStorage,
+  hasValidSaveInStorage,
+  loadMetaProgress,
+  readSaveFromStorage,
+  saveMetaProgress,
+  scheduleDebouncedSave,
+  writeSaveToStorage,
+} from '../persistence/saveManager';
+import { SAVE_SCHEMA_VERSION, type SaveFilePayload } from '../schemas/saveSchema';
 import { clamp } from '../simulation/productivity';
 import { createStartingResources, DIFFICULTY_CONFIGS } from '../simulation/rules';
 import {
@@ -173,6 +183,7 @@ export interface GameStoreState {
   campaignSeed: number;
   rngState: number;
   currentScene: SceneId;
+  playerPosition?: { x: number; y: number };
   totalMinutes: number;
   minutesPerRealSecond: number;
   resources: PlayerResources;
@@ -218,6 +229,7 @@ export interface GameStoreState {
 
   // Actions
   setCurrentScene: (scene: SceneId) => void;
+  setPlayerPosition: (pos: { x: number; y: number }) => void;
   setInputBlocked: (blocked: boolean) => void;
   setInteractPrompt: (prompt: InteractPromptData | null) => void;
   setStatusBanner: (banner: string | null) => void;
@@ -236,7 +248,8 @@ export interface GameStoreState {
   closeSettings: () => void;
   updateAudioSettings: (patch: Partial<AudioSettings>) => void;
   updateAccessibilitySettings: (patch: Partial<AccessibilitySettings>) => void;
-  continueSavedGame: () => void;
+  saveCurrentGame: (manual?: boolean) => boolean;
+  continueSavedGame: () => boolean;
   returnToMainMenu: () => void;
   setTouchControlsEnabled: (enabled: boolean) => void;
   togglePause: () => void;
@@ -262,6 +275,49 @@ const DEFAULT_SEED = 20261222;
 const initialRng = new SeededRandom(DEFAULT_SEED);
 const initialTasks = createInitialTasks('three_day');
 const initialScheduler = buildInitialScheduler('three_day', initialTasks);
+const loadedMeta = loadMetaProgress();
+
+function buildSavePayload(state: GameStoreState): SaveFilePayload {
+  return {
+    version: SAVE_SCHEMA_VERSION,
+    savedAt: Date.now(),
+    campaignMode: state.campaignMode,
+    difficulty: state.difficulty,
+    campaignSeed: state.campaignSeed,
+    rngState: state.rngState,
+    totalMinutes: state.totalMinutes,
+    currentScene: state.currentScene,
+    playerPosition: state.playerPosition,
+    resources: state.resources,
+    tasks: state.tasks,
+    scheduledEvents: state.scheduler.serialize(),
+    activeLectureId: state.activeLectureId,
+    attendedLectureIds: state.attendedLectureIds,
+    cooldowns: state.cooldowns,
+    eventCooldowns: state.eventCooldowns,
+    eventCounts: state.eventCounts,
+    eventHistory: state.eventHistory,
+    lastEventTriggeredAt: state.lastEventTriggeredAt,
+    storyFlags: state.storyFlags,
+    relationships: state.relationships,
+    phoneNotifications: state.phoneNotifications,
+    focusModeEnabled: state.focusModeEnabled,
+    wellBeingWeightedSum: state.wellBeingWeightedSum,
+    wellBeingTrackedMinutes: state.wellBeingTrackedMinutes,
+    delegatedCount: state.delegatedCount,
+    plannedAheadFlags: state.plannedAheadFlags,
+    decisions: state.decisions,
+  };
+}
+
+function persistMeta(state: GameStoreState): void {
+  saveMetaProgress({
+    bestScore: state.bestScore,
+    unlockedEndings: state.unlockedEndings,
+    audio: state.audio,
+    accessibility: state.accessibility,
+  });
+}
 
 function processScheduledQueue(
   scheduler: GameScheduler,
@@ -374,8 +430,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   delegatedCount: 0,
   plannedAheadFlags: 0,
   decisions: [],
-  bestScore: 0,
-  unlockedEndings: [],
+  bestScore: loadedMeta?.bestScore ?? 0,
+  unlockedEndings: loadedMeta?.unlockedEndings ?? [],
   campaignSummary: null,
 
   inputBlocked: true,
@@ -388,23 +444,29 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   journalOpen: false,
   phoneOpen: false,
   settingsOpen: false,
-  hasSavedGame: false,
+  hasSavedGame: hasValidSaveInStorage(),
   touchControlsEnabled: isCoarsePointer,
 
-  accessibility: {
+  accessibility: loadedMeta?.accessibility ?? {
     reducedMotion: false,
     reducedParticles: false,
     disableTypewriter: false,
     highContrastHud: false,
     graphicsQuality: 'medium',
   },
-  audio: {
+  audio: loadedMeta?.audio ?? {
     musicVolume: 0.45,
     sfxVolume: 0.7,
     muted: false,
   },
 
-  setCurrentScene: (currentScene) => set({ currentScene }),
+  setCurrentScene: (currentScene) => {
+    set({ currentScene });
+    if (get().screen === 'playing') {
+      scheduleDebouncedSave(() => buildSavePayload(get()), 400);
+    }
+  },
+  setPlayerPosition: (playerPosition) => set({ playerPosition }),
   setInputBlocked: (inputBlocked) => set({ inputBlocked }),
   setInteractPrompt: (interactPrompt) => set({ interactPrompt }),
   setStatusBanner: (statusBanner) => set({ statusBanner }),
@@ -591,13 +653,90 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     });
   },
 
-  updateAudioSettings: (patch) => set((s) => ({ audio: { ...s.audio, ...patch } })),
+  updateAudioSettings: (patch) => {
+    set((s) => ({ audio: { ...s.audio, ...patch } }));
+    persistMeta(get());
+  },
 
-  updateAccessibilitySettings: (patch) =>
-    set((s) => ({ accessibility: { ...s.accessibility, ...patch } })),
+  updateAccessibilitySettings: (patch) => {
+    set((s) => ({ accessibility: { ...s.accessibility, ...patch } }));
+    persistMeta(get());
+  },
+
+  saveCurrentGame: (manual = false) => {
+    const state = get();
+    if (state.screen === 'ended' || state.screen === 'menu') return false;
+    const ok = writeSaveToStorage(buildSavePayload(state));
+    if (ok) {
+      set({
+        hasSavedGame: true,
+        statusBanner: manual ? 'Game saved locally!' : state.statusBanner,
+      });
+    } else if (manual) {
+      set({ statusBanner: 'Unable to save to browser storage.' });
+    }
+    return ok;
+  },
 
   continueSavedGame: () => {
-    get().resetCampaign('three_day', 'balanced');
+    const { save, recoveredFromBackup } = readSaveFromStorage();
+    if (!save) {
+      set({ hasSavedGame: false, statusBanner: 'No valid saved run found.' });
+      return false;
+    }
+
+    const scheduler = new GameScheduler();
+    scheduler.restore(save.scheduledEvents);
+
+    set({
+      screen: 'playing',
+      campaignMode: save.campaignMode,
+      difficulty: save.difficulty,
+      campaignSeed: save.campaignSeed,
+      rngState: save.rngState,
+      currentScene: save.currentScene,
+      playerPosition: save.playerPosition,
+      totalMinutes: save.totalMinutes,
+      resources: save.resources,
+      tasks: save.tasks,
+      scheduler,
+      activeLectureId: save.activeLectureId,
+      attendedLectureIds: save.attendedLectureIds,
+      cooldowns: save.cooldowns,
+      eventCooldowns: save.eventCooldowns,
+      eventCounts: save.eventCounts,
+      eventHistory: save.eventHistory,
+      lastEventTriggeredAt: save.lastEventTriggeredAt,
+      storyFlags: save.storyFlags,
+      relationships: save.relationships,
+      phoneNotifications: save.phoneNotifications,
+      focusModeEnabled: save.focusModeEnabled,
+      wellBeingWeightedSum: save.wellBeingWeightedSum,
+      wellBeingTrackedMinutes: save.wellBeingTrackedMinutes,
+      delegatedCount: save.delegatedCount,
+      plannedAheadFlags: save.plannedAheadFlags,
+      decisions: save.decisions,
+      campaignSummary: null,
+      inputBlocked: false,
+      activeActivityModal: null,
+      activeEvent: null,
+      activeDialogue: null,
+      dialogueReply: null,
+      journalOpen: false,
+      phoneOpen: false,
+      settingsOpen: false,
+      hasSavedGame: true,
+      statusBanner: recoveredFromBackup
+        ? 'Recovered run from backup save!'
+        : 'Saved run loaded.',
+    });
+
+    gameBus.emit('LOAD_SAVED_SCENE', {
+      scene: save.currentScene,
+      x: save.playerPosition?.x,
+      y: save.playerPosition?.y,
+    });
+    return true;
   },
 
   returnToMainMenu: () =>
@@ -779,6 +918,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       get().maybeTriggerRandomEvent(0.38);
     }
 
+    get().saveCurrentGame(false);
     return { ok: true, summary };
   },
 
@@ -808,6 +948,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const allSubmitted = res.nextTasks.every((t) => t.status === 'submitted');
     if (state.campaignMode === 'one_day_demo' && allSubmitted) {
       get().finishCampaign();
+    } else {
+      get().saveCurrentGame(false);
     }
 
     return { ok: true };
@@ -972,6 +1114,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     gameBus.emit('EVENT_RESOLVED', { eventId: evt.id, choiceId: choice.id });
     if (scheduled.shouldEndCampaign) {
       get().finishCampaign();
+    } else {
+      get().saveCurrentGame(false);
     }
   },
 
@@ -1027,6 +1171,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       ? state.unlockedEndings
       : [...state.unlockedEndings, ending.id];
 
+    clearSaveInStorage();
     set({
       screen: 'ended',
       inputBlocked: true,
@@ -1036,6 +1181,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       dialogueReply: null,
       journalOpen: false,
       phoneOpen: false,
+      hasSavedGame: false,
       bestScore,
       unlockedEndings,
       campaignSummary: {
@@ -1044,6 +1190,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         decisions: state.decisions,
       },
     });
+    persistMeta(get());
     gameBus.emit('GAME_FINISHED', { endingId: ending.id });
   },
 

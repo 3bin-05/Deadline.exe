@@ -6,6 +6,7 @@ export function PauseMenu() {
   const difficulty = useGameStore((s) => s.difficulty);
   const setPaused = useGameStore((s) => s.setPaused);
   const openSettings = useGameStore((s) => s.openSettings);
+  const saveCurrentGame = useGameStore((s) => s.saveCurrentGame);
   const resetCampaign = useGameStore((s) => s.resetCampaign);
   const returnToMainMenu = useGameStore((s) => s.returnToMainMenu);
 
@@ -31,6 +32,16 @@ export function PauseMenu() {
             className="pixel-btn py-2 bg-amber-500 text-slate-950 font-bold text-sm cursor-pointer"
           >
             Resume
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const ok = saveCurrentGame(true);
+              if (ok) setPaused(false);
+            }}
+            className="pixel-btn py-2 bg-emerald-600 text-white font-bold text-sm cursor-pointer"
+          >
+            Save Game
           </button>
           <button
             type="button"
