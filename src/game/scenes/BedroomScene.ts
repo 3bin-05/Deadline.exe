@@ -1,89 +1,27 @@
-import Phaser from 'phaser';
-import { gameBus } from '../bridge/eventBus';
-import { InteractableManager } from '../entities/Interactable';
-import { Player } from '../entities/Player';
-import { ClockTicker } from '../systems/ClockTicker';
+import { BaseRoomScene, type SpawnPoint } from './BaseRoomScene';
 import { useGameStore } from '../../store/gameStore';
+import type { SceneId } from '../../types/game';
 
-export class BedroomScene extends Phaser.Scene {
-  private player?: Player;
-  private interactables?: InteractableManager;
-  private clockTicker = new ClockTicker();
+export class BedroomScene extends BaseRoomScene {
+  protected readonly sceneId: SceneId = 'bedroom';
+  protected readonly mapKey = 'bedroom_map';
+  protected readonly tilesetName = 'interior_tiles';
+  protected readonly cameraZoom = 1.65;
+  protected readonly isOutdoor = false;
 
   constructor() {
     super({ key: 'BedroomScene' });
   }
 
-  create(): void {
-    this.cameras.main.setBackgroundColor('#0e1118');
-    this.clockTicker.reset();
-
-    const map = this.make.tilemap({ key: 'bedroom_map' });
-    const tileset = map.addTilesetImage('interior_tiles', 'interior_tiles');
-    if (!tileset) {
-      throw new Error('Failed to load interior_tiles tileset for BedroomScene.');
-    }
-
-    const groundLayer = map.createLayer('ground', tileset, 0, 0);
-    const wallsLayer = map.createLayer('walls', tileset, 0, 0);
-    const furnitureLayer = map.createLayer('furniture', tileset, 0, 0);
-
-    groundLayer?.setDepth(0);
-    wallsLayer?.setDepth(2);
-    furnitureLayer?.setDepth(3);
-
-    wallsLayer?.setCollisionByExclusion([-1, 0]);
-    furnitureLayer?.setCollisionByExclusion([-1, 0]);
-
-    const worldWidth = map.widthInPixels;
-    const worldHeight = map.heightInPixels;
-
-    this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
-
-    this.player = new Player(this, 8 * 32 + 16, 6 * 32 + 16, 'player');
-
-    if (wallsLayer) {
-      this.physics.add.collider(this.player, wallsLayer);
-    }
-    if (furnitureLayer) {
-      this.physics.add.collider(this.player, furnitureLayer);
-    }
-
-    const cam = this.cameras.main;
-    cam.setBounds(0, 0, worldWidth, worldHeight);
-    cam.setZoom(1.65);
-    cam.startFollow(this.player, true, 0.14, 0.14);
-
-    this.interactables = new InteractableManager(this);
-    this.registerBedroomInteractables();
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.interactables?.destroy();
-      this.interactables = undefined;
-      this.player?.destroy();
-      this.player = undefined;
-    });
-
-    useGameStore.getState().setCurrentScene('bedroom');
-    gameBus.emit('SCENE_READY', { scene: 'bedroom' });
+  protected getSpawnPoints(): Record<string, SpawnPoint> {
+    return {
+      default: { x: 8 * 32 + 16, y: 6 * 32 + 16 },
+      from_campus: { x: 8 * 32 + 16, y: 9 * 32 + 16 },
+    };
   }
 
-  private playInteractSound(): void {
-    if (this.cache.audio.exists('sfx_interact')) {
-      try {
-        const audio = useGameStore.getState().audio;
-        if (!audio.muted) {
-          this.sound.play('sfx_interact', { volume: audio.sfxVolume * 0.5 });
-        }
-      } catch {
-        // Ignore browser autoplay restrictions before gesture
-      }
-    }
-  }
-
-  private registerBedroomInteractables(): void {
+  protected registerSceneInteractables(): void {
     if (!this.interactables) return;
-    const store = useGameStore.getState();
 
     this.interactables.register({
       id: 'bedroom_bed',
@@ -93,8 +31,8 @@ export class BedroomScene extends Phaser.Scene {
       y: 3 * 32 + 16,
       radius: 52,
       onInteract: () => {
-        this.playInteractSound();
-        store.openActivityModal({
+        this.playSfx('sfx_interact');
+        useGameStore.getState().openActivityModal({
           title: 'Bed — Rest & Sleep',
           activityIds: ['power_nap', 'sleep_full'],
         });
@@ -109,8 +47,8 @@ export class BedroomScene extends Phaser.Scene {
       y: 2 * 32 + 24,
       radius: 48,
       onInteract: () => {
-        this.playInteractSound();
-        store.openActivityModal({
+        this.playSfx('sfx_interact');
+        useGameStore.getState().openActivityModal({
           title: 'Study Desk — Academics',
           activityIds: ['study_bedroom', 'assignment_bedroom'],
           submittableTaskIds: ['task_assignment', 'task_exam'],
@@ -126,8 +64,8 @@ export class BedroomScene extends Phaser.Scene {
       y: 2 * 32 + 24,
       radius: 48,
       onInteract: () => {
-        this.playInteractSound();
-        store.openActivityModal({
+        this.playSfx('sfx_interact');
+        useGameStore.getState().openActivityModal({
           title: 'Laptop — Group Project & Digital Work',
           activityIds: ['coding_project', 'scroll_social'],
           submittableTaskIds: ['task_project'],
@@ -143,8 +81,8 @@ export class BedroomScene extends Phaser.Scene {
       y: 2 * 32 + 24,
       radius: 52,
       onInteract: () => {
-        this.playInteractSound();
-        store.openActivityModal({
+        this.playSfx('sfx_interact');
+        useGameStore.getState().openActivityModal({
           title: 'Bookshelf — Quick Review',
           activityIds: ['review_notes', 'drink_free_water'],
         });
@@ -154,23 +92,13 @@ export class BedroomScene extends Phaser.Scene {
     this.interactables.register({
       id: 'bedroom_door',
       label: 'Front Door',
-      actionHint: 'Head to College Campus',
+      actionHint: 'Commute to College (20m)',
       x: 8 * 32 + 16,
       y: 10 * 32 + 16,
       radius: 48,
       onInteract: () => {
-        this.playInteractSound();
-        useGameStore
-          .getState()
-          .setStatusBanner('Campus courtyard opens in Phase 4! Use your desk/laptop/bed for now.');
+        this.transitionToScene('campus', 'from_bedroom', 20, 4);
       },
     });
-  }
-
-  update(_time: number, delta: number): void {
-    this.clockTicker.tick(delta);
-    if (!this.player) return;
-    this.player.updateMovement();
-    this.interactables?.update(this.player.x, this.player.y);
   }
 }

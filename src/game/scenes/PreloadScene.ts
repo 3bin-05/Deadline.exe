@@ -7,6 +7,30 @@ export class PreloadScene extends Phaser.Scene {
     super({ key: 'PreloadScene' });
   }
 
+  private safeLoadImage(key: string, url: string): void {
+    if (!this.textures.exists(key)) {
+      this.load.image(key, url);
+    }
+  }
+
+  private safeLoadSpritesheet(key: string, url: string): void {
+    if (!this.textures.exists(key)) {
+      this.load.spritesheet(key, url, { frameWidth: 32, frameHeight: 32 });
+    }
+  }
+
+  private safeLoadTilemap(key: string, url: string): void {
+    if (!this.cache.tilemap.exists(key)) {
+      this.load.tilemapTiledJSON(key, url);
+    }
+  }
+
+  private safeLoadAudio(key: string, url: string): void {
+    if (!this.cache.audio.exists(key)) {
+      this.load.audio(key, url);
+    }
+  }
+
   preload(): void {
     const { width, height } = this.scale;
     this.cameras.main.setBackgroundColor('#0e1118');
@@ -47,22 +71,39 @@ export class PreloadScene extends Phaser.Scene {
       });
     });
 
-    // Core initial assets (tilesets, player, bedroom map, essentials)
-    this.load.image('interior_tiles', '/assets/tilesets/interior_tiles.png');
-    this.load.image('campus_tiles', '/assets/tilesets/campus_tiles.png');
-    this.load.spritesheet('player', '/assets/characters/player.png', {
-      frameWidth: 32,
-      frameHeight: 32,
-    });
-    this.load.tilemapTiledJSON('bedroom_map', '/assets/maps/bedroom.json');
-    this.load.image('rain_drop', '/assets/ui/rain_drop.png');
-    this.load.image('sparkle', '/assets/ui/sparkle.png');
+    // Core Tilesets & Particles
+    this.safeLoadImage('interior_tiles', '/assets/tilesets/interior_tiles.png');
+    this.safeLoadImage('campus_tiles', '/assets/tilesets/campus_tiles.png');
+    this.safeLoadImage('rain_drop', '/assets/ui/rain_drop.png');
+    this.safeLoadImage('sparkle', '/assets/ui/sparkle.png');
 
-    // Essential SFX
-    this.load.audio('sfx_interact', '/assets/audio/interact.wav');
-    this.load.audio('sfx_footstep', '/assets/audio/footstep.wav');
-    this.load.audio('sfx_notify', '/assets/audio/notify.wav');
-    this.load.audio('sfx_transition', '/assets/audio/transition.wav');
+    // Characters
+    this.safeLoadSpritesheet('player', '/assets/characters/player.png');
+    this.safeLoadSpritesheet('npc_arjun', '/assets/characters/npc_arjun.png');
+    this.safeLoadSpritesheet('npc_maya', '/assets/characters/npc_maya.png');
+    this.safeLoadSpritesheet('npc_nair', '/assets/characters/npc_nair.png');
+    this.safeLoadSpritesheet('npc_rahul', '/assets/characters/npc_rahul.png');
+    this.safeLoadSpritesheet('npc_manager', '/assets/characters/npc_manager.png');
+
+    // Maps
+    this.safeLoadTilemap('bedroom_map', '/assets/maps/bedroom.json');
+    this.safeLoadTilemap('campus_map', '/assets/maps/campus.json');
+    this.safeLoadTilemap('classroom_map', '/assets/maps/classroom.json');
+    this.safeLoadTilemap('library_map', '/assets/maps/library.json');
+    this.safeLoadTilemap('cafeteria_map', '/assets/maps/cafeteria.json');
+
+    // Audio cues & ambience
+    this.safeLoadAudio('sfx_interact', '/assets/audio/interact.wav');
+    this.safeLoadAudio('sfx_footstep', '/assets/audio/footstep.wav');
+    this.safeLoadAudio('sfx_notify', '/assets/audio/notify.wav');
+    this.safeLoadAudio('sfx_bell', '/assets/audio/bell.wav');
+    this.safeLoadAudio('sfx_warning', '/assets/audio/warning.wav');
+    this.safeLoadAudio('sfx_complete', '/assets/audio/complete.wav');
+    this.safeLoadAudio('sfx_transition', '/assets/audio/transition.wav');
+    this.safeLoadAudio('bgm_menu', '/assets/audio/menu_bgm.wav');
+    this.safeLoadAudio('bgm_bedroom', '/assets/audio/bedroom_ambience.wav');
+    this.safeLoadAudio('bgm_campus', '/assets/audio/campus_ambience.wav');
+    this.safeLoadAudio('bgm_rain', '/assets/audio/rain_ambience.wav');
   }
 
   create(): void {

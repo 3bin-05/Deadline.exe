@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
+import { gameBus } from '../game/bridge/eventBus';
 import { createPhaserConfig } from '../game/config/phaserConfig';
 
 interface GameContainerProps {
@@ -15,11 +16,23 @@ export function GameContainer({ onInitError }: GameContainerProps) {
     const parent = hostRef.current;
     if (!parent || gameRef.current) return;
 
+    let unsubReset: (() => void) | undefined;
+
     try {
       const config = createPhaserConfig(parent);
       const game = new Phaser.Game(config);
       gameRef.current = game;
       setStatus('ready');
+
+      unsubReset = gameBus.on('CAMPAIGN_RESET', () => {
+        const scenes = game.scene.getScenes(true);
+        for (const s of scenes) {
+          if (s.scene.key !== 'BootScene' && s.scene.key !== 'PreloadScene') {
+            game.scene.stop(s.scene.key);
+          }
+        }
+        game.scene.start('BedroomScene');
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to initialize Phaser game engine.';
       setStatus('error');
@@ -27,6 +40,7 @@ export function GameContainer({ onInitError }: GameContainerProps) {
     }
 
     return () => {
+      unsubReset?.();
       if (gameRef.current) {
         gameRef.current.destroy(true);
         gameRef.current = null;

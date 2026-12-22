@@ -556,5 +556,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       activeActivityModal: null,
       journalOpen: false,
     });
+    gameBus.emit('CAMPAIGN_RESET', { mode });
   },
 }));

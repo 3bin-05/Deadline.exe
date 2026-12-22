@@ -14,6 +14,7 @@ export interface GameEventMap {
   DAY_CHANGED: { day: number };
   GAME_PAUSED: { paused: boolean };
   GAME_FINISHED: { endingId: string };
+  CAMPAIGN_RESET: { mode: string };
   INTERACT_PROMPT: { label: string; actionHint: string; objectId: string } | null;
   SCENE_READY: { scene: SceneId };
 }

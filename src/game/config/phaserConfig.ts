@@ -1,7 +1,11 @@
 import Phaser from 'phaser';
-import { BootScene } from '../scenes/BootScene';
-import { PreloadScene } from '../scenes/PreloadScene';
 import { BedroomScene } from '../scenes/BedroomScene';
+import { BootScene } from '../scenes/BootScene';
+import { CafeteriaScene } from '../scenes/CafeteriaScene';
+import { CampusScene } from '../scenes/CampusScene';
+import { ClassroomScene } from '../scenes/ClassroomScene';
+import { LibraryScene } from '../scenes/LibraryScene';
+import { PreloadScene } from '../scenes/PreloadScene';
 
 export const GAME_WIDTH = 960;
 export const GAME_HEIGHT = 540;
@@ -27,6 +31,14 @@ export function createPhaserConfig(parent: HTMLElement): Phaser.Types.Core.GameC
         debug: false,
       },
     },
-    scene: [BootScene, PreloadScene, BedroomScene],
+    scene: [
+      BootScene,
+      PreloadScene,
+      BedroomScene,
+      CampusScene,
+      ClassroomScene,
+      LibraryScene,
+      CafeteriaScene,
+    ],
   };
 }
