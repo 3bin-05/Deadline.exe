@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startNewGameFromMenu } from './helpers';
 
 test('Phase 2 HUD, activity execution, clock jump, and pause work cleanly', async ({ page }) => {
   const errors: string[] = [];
@@ -7,18 +8,17 @@ test('Phase 2 HUD, activity execution, clock jump, and pause work cleanly', asyn
     if (msg.type() === 'error') errors.push(msg.text());
   });
 
-  await page.goto('/');
+  await startNewGameFromMenu(page);
   const canvas = page.locator('#phaser-container canvas');
-  await expect(canvas).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId('hud-day')).toHaveText(/DAY 1/);
   await expect(page.getByTestId('hud-money')).toHaveText(/500/);
 
   await canvas.click();
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(850);
+  await page.waitForTimeout(1050);
   await page.keyboard.up('KeyW');
   await page.keyboard.down('KeyA');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(320);
   await page.keyboard.up('KeyA');
 
   await page.keyboard.press('KeyE');
@@ -28,6 +28,14 @@ test('Phase 2 HUD, activity execution, clock jump, and pause work cleanly', asyn
   // Run Code Group Project (+90 mins -> 08:30 AM)
   await modal.getByRole('button', { name: 'Start' }).first().click();
   await expect(modal).toBeHidden();
+
+  // Dismiss morning brief event triggered during the 90m time skip
+  const intro = page.getByRole('dialog', { name: /Notifications Flood/ });
+  if (await intro.isVisible().catch(() => false)) {
+    await intro.getByRole('button', { name: /Check deadlines on the move/ }).click();
+    await expect(intro).toBeHidden();
+  }
+
   await expect(page.getByTestId('hud-time')).toHaveText(/08:3\d AM/);
 
   // Test Pause via Escape

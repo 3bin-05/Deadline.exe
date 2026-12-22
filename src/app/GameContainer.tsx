@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import { gameBus } from '../game/bridge/eventBus';
 import { createPhaserConfig } from '../game/config/phaserConfig';
+import { audioManager } from '../game/systems/AudioSystem';
 
 interface GameContainerProps {
   onInitError?: (message: string) => void;
@@ -41,6 +42,7 @@ export function GameContainer({ onInitError }: GameContainerProps) {
 
     return () => {
       unsubReset?.();
+      audioManager.detach();
       if (gameRef.current) {
         gameRef.current.destroy(true);
         gameRef.current = null;

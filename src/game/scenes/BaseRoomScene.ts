@@ -5,8 +5,10 @@ import { InteractableManager } from '../entities/Interactable';
 import { NPC } from '../entities/NPC';
 import { Player } from '../entities/Player';
 import { ClockTicker } from '../systems/ClockTicker';
+import { audioManager } from '../systems/AudioSystem';
 import { getNPCsInScene } from '../systems/NPCSystem';
 import { deriveGameTime } from '../systems/TimeSystem';
+import { WeatherEffectController } from '../systems/WeatherSystem';
 import { useGameStore } from '../../store/gameStore';
 import type { SceneId } from '../../types/game';
 
@@ -36,6 +38,8 @@ export abstract class BaseRoomScene extends Phaser.Scene {
   protected npcs: NPC[] = [];
   private isTransitioning = false;
   private lightingOverlay?: Phaser.GameObjects.Rectangle;
+  private weatherController?: WeatherEffectController;
+  private footstepCooldownMs = 0;
 
   protected abstract readonly sceneId: SceneId;
   protected abstract readonly mapKey: string;
@@ -90,12 +94,21 @@ export abstract class BaseRoomScene extends Phaser.Scene {
       .setDepth(9000);
     this.updateAmbientLighting();
 
+    audioManager.attach(this.sound);
+    this.weatherController = new WeatherEffectController(
+      this,
+      worldWidth,
+      worldHeight,
+      this.isOutdoor
+    );
+
     this.interactables = new InteractableManager(this);
     this.registerSceneInteractables();
     this.spawnScheduledNPCs(map);
 
     const unsubTime = gameBus.on('TIME_ADVANCED', () => {
       this.updateAmbientLighting();
+      this.weatherController?.syncWeather();
     });
 
     if (!useGameStore.getState().accessibility.reducedMotion) {
@@ -108,6 +121,8 @@ export abstract class BaseRoomScene extends Phaser.Scene {
         npc.destroy();
       }
       this.npcs = [];
+      this.weatherController?.destroy();
+      this.weatherController = undefined;
       this.interactables?.destroy();
       this.interactables = undefined;
       this.player?.destroy();
@@ -269,6 +284,16 @@ export abstract class BaseRoomScene extends Phaser.Scene {
     }
     if (!this.player || this.isTransitioning) return;
     this.player.updateMovement();
+    const body = this.player.body as Phaser.Physics.Arcade.Body | null;
+    if (body && !blocked && (Math.abs(body.velocity.x) > 10 || Math.abs(body.velocity.y) > 10)) {
+      this.footstepCooldownMs -= delta;
+      if (this.footstepCooldownMs <= 0) {
+        audioManager.playSfx('sfx_footstep', 0.16);
+        this.footstepCooldownMs = 280;
+      }
+    } else {
+      this.footstepCooldownMs = 0;
+    }
     this.interactables?.update(this.player.x, this.player.y);
   }
 }

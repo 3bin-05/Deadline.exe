@@ -207,6 +207,8 @@ export interface GameStoreState {
   dialogueReply: string | null;
   journalOpen: boolean;
   phoneOpen: boolean;
+  settingsOpen: boolean;
+  hasSavedGame: boolean;
   touchControlsEnabled: boolean;
 
   // Settings
@@ -229,6 +231,12 @@ export interface GameStoreState {
   openPhone: () => void;
   closePhone: () => void;
   togglePhone: () => void;
+  openSettings: () => void;
+  closeSettings: () => void;
+  updateAudioSettings: (patch: Partial<AudioSettings>) => void;
+  updateAccessibilitySettings: (patch: Partial<AccessibilitySettings>) => void;
+  continueSavedGame: () => void;
+  returnToMainMenu: () => void;
   setTouchControlsEnabled: (enabled: boolean) => void;
   togglePause: () => void;
   setPaused: (paused: boolean) => void;
@@ -338,7 +346,7 @@ function processScheduledQueue(
 }
 
 export const useGameStore = create<GameStoreState>((set, get) => ({
-  screen: 'playing',
+  screen: 'menu',
   campaignMode: 'three_day',
   difficulty: 'balanced',
   campaignSeed: DEFAULT_SEED,
@@ -369,7 +377,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   unlockedEndings: [],
   campaignSummary: null,
 
-  inputBlocked: false,
+  inputBlocked: true,
   interactPrompt: null,
   statusBanner: null,
   activeActivityModal: null,
@@ -378,6 +386,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   dialogueReply: null,
   journalOpen: false,
   phoneOpen: false,
+  settingsOpen: false,
+  hasSavedGame: false,
   touchControlsEnabled: isCoarsePointer,
 
   accessibility: {
@@ -563,6 +573,43 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     if (s.phoneOpen) s.closePhone();
     else s.openPhone();
   },
+
+  openSettings: () => set({ settingsOpen: true, inputBlocked: true }),
+
+  closeSettings: () => {
+    const s = get();
+    set({
+      settingsOpen: false,
+      inputBlocked:
+        s.screen !== 'playing' ||
+        Boolean(s.activeActivityModal) ||
+        s.journalOpen ||
+        s.phoneOpen ||
+        Boolean(s.activeEvent) ||
+        Boolean(s.activeDialogue),
+    });
+  },
+
+  updateAudioSettings: (patch) => set((s) => ({ audio: { ...s.audio, ...patch } })),
+
+  updateAccessibilitySettings: (patch) =>
+    set((s) => ({ accessibility: { ...s.accessibility, ...patch } })),
+
+  continueSavedGame: () => {
+    get().resetCampaign('three_day', 'balanced');
+  },
+
+  returnToMainMenu: () =>
+    set({
+      screen: 'menu',
+      inputBlocked: true,
+      activeActivityModal: null,
+      activeDialogue: null,
+      activeEvent: null,
+      journalOpen: false,
+      phoneOpen: false,
+      settingsOpen: false,
+    }),
 
   setTouchControlsEnabled: (touchControlsEnabled) => set({ touchControlsEnabled }),
 
@@ -1039,6 +1086,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       dialogueReply: null,
       journalOpen: false,
       phoneOpen: false,
+      settingsOpen: false,
     });
     gameBus.emit('CAMPAIGN_RESET', { mode });
   },

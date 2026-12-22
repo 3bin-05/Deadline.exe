@@ -4,10 +4,12 @@ import { TouchControls } from '../components/controls/TouchControls';
 import { GameplayHud } from '../components/hud/GameplayHud';
 import { TaskJournalModal } from '../components/journal/TaskJournalModal';
 import { EndGameModal } from '../components/menus/EndGameModal';
+import { MainMenu } from '../components/menus/MainMenu';
 import { PauseMenu } from '../components/menus/PauseMenu';
 import { ActivityModal } from '../components/modals/ActivityModal';
 import { DialogueModal } from '../components/modals/DialogueModal';
 import { EventModal } from '../components/modals/EventModal';
+import { SettingsModal } from '../components/modals/SettingsModal';
 import { SmartphoneModal } from '../components/phone/SmartphoneModal';
 import { useGameStore } from '../store/gameStore';
 
@@ -50,6 +52,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
 }
 
 function GameOverlayShell() {
+  const screen = useGameStore((s) => s.screen);
   const interactPrompt = useGameStore((s) => s.interactPrompt);
   const statusBanner = useGameStore((s) => s.statusBanner);
   const setStatusBanner = useGameStore((s) => s.setStatusBanner);
@@ -60,6 +63,8 @@ function GameOverlayShell() {
   const closeJournal = useGameStore((s) => s.closeJournal);
   const phoneOpen = useGameStore((s) => s.phoneOpen);
   const closePhone = useGameStore((s) => s.closePhone);
+  const settingsOpen = useGameStore((s) => s.settingsOpen);
+  const closeSettings = useGameStore((s) => s.closeSettings);
   const activeActivityModal = useGameStore((s) => s.activeActivityModal);
   const closeActivityModal = useGameStore((s) => s.closeActivityModal);
   const activeDialogue = useGameStore((s) => s.activeDialogue);
@@ -68,7 +73,9 @@ function GameOverlayShell() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (activeActivityModal) {
+        if (settingsOpen) {
+          closeSettings();
+        } else if (activeActivityModal) {
           closeActivityModal();
         } else if (activeDialogue) {
           closeDialogue();
@@ -79,10 +86,10 @@ function GameOverlayShell() {
         } else {
           togglePause();
         }
-      } else if (e.key === 'Tab') {
+      } else if (e.key === 'Tab' && screen === 'playing') {
         e.preventDefault();
         toggleJournal();
-      } else if (e.key === 'f' || e.key === 'F') {
+      } else if ((e.key === 'f' || e.key === 'F') && screen === 'playing') {
         togglePhone();
       }
     };
@@ -95,8 +102,11 @@ function GameOverlayShell() {
     closeDialogue,
     closeJournal,
     closePhone,
+    closeSettings,
     journalOpen,
     phoneOpen,
+    screen,
+    settingsOpen,
     toggleJournal,
     togglePause,
     togglePhone,
@@ -104,9 +114,10 @@ function GameOverlayShell() {
 
   return (
     <>
+      <MainMenu />
       <GameplayHud />
 
-      {statusBanner && (
+      {statusBanner && screen === 'playing' && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-30 pixel-panel px-4 py-2 text-xs text-sky-200 flex items-center gap-3">
           <span>{statusBanner}</span>
           <button
@@ -119,7 +130,7 @@ function GameOverlayShell() {
         </div>
       )}
 
-      {interactPrompt && (
+      {interactPrompt && screen === 'playing' && (
         <div
           data-testid="interact-prompt"
           className="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 pixel-panel px-4 py-2 text-xs flex items-center gap-2"
@@ -136,8 +147,11 @@ function GameOverlayShell() {
       <TaskJournalModal />
       <SmartphoneModal />
       <PauseMenu />
+      <SettingsModal />
       <EndGameModal />
-      <TouchControls onOpenPhone={togglePhone} onOpenTasks={toggleJournal} onTogglePause={togglePause} />
+      {screen === 'playing' && (
+        <TouchControls onOpenPhone={togglePhone} onOpenTasks={toggleJournal} onTogglePause={togglePause} />
+      )}
     </>
   );
 }

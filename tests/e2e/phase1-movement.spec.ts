@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startNewGameFromMenu } from './helpers';
 
 test('Phase 1 movement & interaction prototype works in BedroomScene', async ({ page }) => {
   const errors: string[] = [];
@@ -9,11 +10,8 @@ test('Phase 1 movement & interaction prototype works in BedroomScene', async ({ 
   });
   page.on('requestfailed', (req) => failedRequests.push(req.url()));
 
-  await page.goto('/');
+  await startNewGameFromMenu(page);
   const canvas = page.locator('#phaser-container canvas');
-  await expect(canvas).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('main[data-scene="bedroom"]')).toBeVisible({ timeout: 10000 });
-  await page.waitForTimeout(250);
 
   await canvas.click();
   await page.keyboard.down('KeyW');
@@ -23,7 +21,7 @@ test('Phase 1 movement & interaction prototype works in BedroomScene', async ({ 
   await page.waitForTimeout(320);
   await page.keyboard.up('KeyA');
 
-  await expect(page.getByText('Laptop')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByTestId('interact-prompt')).toContainText('Laptop', { timeout: 5000 });
 
   await page.keyboard.press('KeyE');
   await expect(page.getByText('Laptop — Group Project & Digital Work')).toBeVisible({

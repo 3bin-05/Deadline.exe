@@ -8,6 +8,7 @@ export function EndGameModal() {
   const difficulty = useGameStore((s) => s.difficulty);
   const bestScore = useGameStore((s) => s.bestScore);
   const resetCampaign = useGameStore((s) => s.resetCampaign);
+  const returnToMainMenu = useGameStore((s) => s.returnToMainMenu);
 
   if (screen !== 'ended' || !campaignSummary) return null;
 
@@ -79,6 +80,13 @@ export function EndGameModal() {
         )}
 
         <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={returnToMainMenu}
+            className="pixel-btn px-4 py-2 bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer"
+          >
+            Main Menu
+          </button>
           <button
             type="button"
             onClick={() => resetCampaign(campaignMode, difficulty)}

@@ -1,32 +1,26 @@
 # Deadline.exe — Development Progress
 
 ## Current Phase
-**Phase 7 — Visual and Audio Polish** (Starting)
+**Phase 8 — Endings and Replayability** (Starting)
 
 ## Completed
-- **Phase 0 — Planning and Initialization** (committed `75d5ee2`)
-- **Phase 1 — Playable Movement Prototype** (committed `49a3384`)
-- **Phase 2 — Core Simulation** (committed `0bac7c4`)
-- **Phase 3 — Tasks and Deadlines** (committed `b950304`)
-- **Phase 4 — World Expansion** (committed `a021289`)
-- **Phase 5 — Procedural Events and Storyline** (committed `b2f375f`)
-- **Phase 6 — NPC Behavior**
-  - Implemented 4-directional A* pathfinding (`src/game/algorithms/pathfinding.ts`) with Manhattan distance heuristic, bounded 128-entry LRU cache, and map-version invalidation.
-  - Added 5 named NPCs (`arjun`, `maya`, `nair`, `rahul`, `manager`) with hourly schedules and FSM states in `src/data/npcSchedules.json` and `src/game/systems/NPCSystem.ts`.
-  - Built `NPC` Phaser sprite entity (`src/game/entities/NPC.ts`) with 4-dir animations, name tags, collision bodies, and dynamic position tracking in `InteractableManager`.
-  - Built `DialogueModal` (`src/components/modals/DialogueModal.tsx`) with character portraits, rapport tracking, and meaningful gameplay assistance options.
-  - Verified: `typecheck`, `lint`, `vitest` (18/18 passed), `build` (success), `test:e2e` (7/7 passed in Chromium in 22.8s, 0 errors).
+- **Phase 0–6** (committed through `acca905`)
+- **Phase 7 — Visual and Audio Polish**
+  - Implemented `WeatherEffectController` (`src/game/systems/WeatherSystem.ts`) with pooled monsoon rain particles and evening ambient sparkles respecting `reducedParticles` and `graphicsQuality`.
+  - Implemented `audioManager` (`src/game/systems/AudioSystem.ts`) with non-overlapping scene BGM switching, SFX hooks for interactions/tasks/warnings/footsteps, and mute/volume persistence.
+  - Added environmental storytelling in `BedroomScene` (pulsing laptop glow + task-dependent study desk paper clutter).
+  - Built cinematic `MainMenu` (`src/components/menus/MainMenu.tsx`) with 3-Day/1-Day Demo & Difficulty selectors, Controls, and Credits, plus `SettingsModal` (`src/components/modals/SettingsModal.tsx`) for Audio, Graphics Quality, and Accessibility toggles.
+  - Verified: `typecheck`, `lint`, `vitest` (18/18 passed), `build` (success), `test:e2e` (8/8 passed in Chromium in 27.5s, 0 errors).
 
 ## Remaining Work
-- Phase 7: Rain/monsoon particle pool, audio BGM/SFX manager (no duplicate overlapping tracks), environmental storytelling (deadline papers/laptop glow), Main Menu, Settings/Accessibility modal.
-- Phase 8: Endings & replayability polish (difficulty scaling, 1-day demo vs 3-day campaign from Main Menu, Credits & How to Play).
-- Phase 9: Save/Continue localStorage persistence with Zod schema validation + backup recovery, adaptive quality scaling.
-- Phase 10: Comprehensive multi-strategy playthrough balancing & full unit/E2E verification.
-- Phase 11–12: GitHub Actions CI, Vercel config, README, submission documentation.
+- Phase 8: Difficulty-adjusted resource drains, comprehensive 6-ending unit coverage, deterministic ending replayability checks.
+- Phase 9: Zod-validated versioned `localStorage` Save/Continue/Backup/Recovery (`saveSchema.ts`, `saveManager.ts`), settings persistence, adaptive quality hysteresis monitor.
+- Phase 10: Full multi-strategy playthrough simulation tests & balancing, mobile viewport E2E test, rapid interaction/focus-loss checks.
+- Phase 11–12: GitHub Actions CI, `vercel.json`, `README.md`, submission materials.
 
 ## Test Results
 - Unit: `18 passed (18)` across 6 test files
-- E2E: `7 passed (7)` across 7 browser test specs
+- E2E: `8 passed (8)` across 8 browser test specs
 
 ## Known Limitations
-- Main Menu & Save/Continue screen are added in Phases 7–9 (game currently boots directly into Day 1 gameplay).
+- `Continue Saved Run` in MainMenu will connect to `localStorage` persistence in Phase 9.

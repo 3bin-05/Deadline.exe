@@ -5,7 +5,9 @@ export function PauseMenu() {
   const campaignMode = useGameStore((s) => s.campaignMode);
   const difficulty = useGameStore((s) => s.difficulty);
   const setPaused = useGameStore((s) => s.setPaused);
+  const openSettings = useGameStore((s) => s.openSettings);
   const resetCampaign = useGameStore((s) => s.resetCampaign);
+  const returnToMainMenu = useGameStore((s) => s.returnToMainMenu);
 
   if (screen !== 'paused') return null;
 
@@ -32,6 +34,13 @@ export function PauseMenu() {
           </button>
           <button
             type="button"
+            onClick={openSettings}
+            className="pixel-btn py-2 bg-slate-800 text-slate-100 font-bold text-sm cursor-pointer"
+          >
+            Settings & Audio
+          </button>
+          <button
+            type="button"
             onClick={() => resetCampaign('three_day', difficulty)}
             className="pixel-btn py-2 bg-slate-800 text-slate-100 font-bold text-sm cursor-pointer"
           >
@@ -43,6 +52,13 @@ export function PauseMenu() {
             className="pixel-btn py-2 bg-sky-900/70 text-sky-200 font-bold text-sm cursor-pointer"
           >
             New 1-Day Demo Run
+          </button>
+          <button
+            type="button"
+            onClick={returnToMainMenu}
+            className="pixel-btn py-2 bg-slate-900 text-slate-300 text-xs cursor-pointer"
+          >
+            Return to Main Menu
           </button>
         </div>
       </div>
