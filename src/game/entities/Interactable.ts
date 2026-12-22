@@ -9,6 +9,7 @@ export interface InteractableDefinition {
   actionHint: string;
   x: number;
   y: number;
+  getPosition?: () => { x: number; y: number };
   radius?: number;
   onInteract: () => void;
 }
@@ -78,8 +79,9 @@ export class InteractableManager {
 
     for (const item of this.items) {
       const r = item.radius ?? 40;
-      const dx = playerX - item.x;
-      const dy = playerY - item.y;
+      const pos = item.getPosition ? item.getPosition() : { x: item.x, y: item.y };
+      const dx = playerX - pos.x;
+      const dy = playerY - pos.y;
       const distSq = dx * dx + dy * dy;
       if (distSq <= r * r && distSq < bestDistSq) {
         bestDistSq = distSq;
@@ -104,7 +106,8 @@ export class InteractableManager {
     }
 
     if (closest) {
-      this.indicator.setPosition(closest.x, closest.y - 24);
+      const pos = closest.getPosition ? closest.getPosition() : { x: closest.x, y: closest.y };
+      this.indicator.setPosition(pos.x, pos.y - 24);
       this.indicator.setVisible(true);
       const justPressedE =
         this.keyInteractQueued || (this.eKey ? Phaser.Input.Keyboard.JustDown(this.eKey) : false);

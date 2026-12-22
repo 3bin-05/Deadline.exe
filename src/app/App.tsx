@@ -6,6 +6,7 @@ import { TaskJournalModal } from '../components/journal/TaskJournalModal';
 import { EndGameModal } from '../components/menus/EndGameModal';
 import { PauseMenu } from '../components/menus/PauseMenu';
 import { ActivityModal } from '../components/modals/ActivityModal';
+import { DialogueModal } from '../components/modals/DialogueModal';
 import { EventModal } from '../components/modals/EventModal';
 import { SmartphoneModal } from '../components/phone/SmartphoneModal';
 import { useGameStore } from '../store/gameStore';
@@ -61,12 +62,16 @@ function GameOverlayShell() {
   const closePhone = useGameStore((s) => s.closePhone);
   const activeActivityModal = useGameStore((s) => s.activeActivityModal);
   const closeActivityModal = useGameStore((s) => s.closeActivityModal);
+  const activeDialogue = useGameStore((s) => s.activeDialogue);
+  const closeDialogue = useGameStore((s) => s.closeDialogue);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (activeActivityModal) {
           closeActivityModal();
+        } else if (activeDialogue) {
+          closeDialogue();
         } else if (journalOpen) {
           closeJournal();
         } else if (phoneOpen) {
@@ -85,7 +90,9 @@ function GameOverlayShell() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     activeActivityModal,
+    activeDialogue,
     closeActivityModal,
+    closeDialogue,
     closeJournal,
     closePhone,
     journalOpen,
@@ -113,7 +120,10 @@ function GameOverlayShell() {
       )}
 
       {interactPrompt && (
-        <div className="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 pixel-panel px-4 py-2 text-xs flex items-center gap-2">
+        <div
+          data-testid="interact-prompt"
+          className="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 pixel-panel px-4 py-2 text-xs flex items-center gap-2"
+        >
           <span className="px-1.5 py-0.5 bg-amber-500 text-slate-950 font-bold">E</span>
           <span className="font-bold text-amber-300">{interactPrompt.label}</span>
           <span className="text-slate-300">— {interactPrompt.actionHint}</span>
@@ -121,6 +131,7 @@ function GameOverlayShell() {
       )}
 
       <ActivityModal />
+      <DialogueModal />
       <EventModal />
       <TaskJournalModal />
       <SmartphoneModal />

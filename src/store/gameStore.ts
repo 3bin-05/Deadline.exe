@@ -7,6 +7,7 @@ import {
   getEventById,
   type ProceduralEventDefinition,
 } from '../game/systems/EventSystem';
+import { buildNPCDialogue, type NPCDialogueSession } from '../game/systems/NPCSystem';
 import {
   applyPassiveTimeDrain,
   applyResourceDelta,
@@ -202,6 +203,8 @@ export interface GameStoreState {
   statusBanner: string | null;
   activeActivityModal: ActivityModalRequest | null;
   activeEvent: ProceduralEventDefinition | null;
+  activeDialogue: NPCDialogueSession | null;
+  dialogueReply: string | null;
   journalOpen: boolean;
   phoneOpen: boolean;
   touchControlsEnabled: boolean;
@@ -217,6 +220,9 @@ export interface GameStoreState {
   setStatusBanner: (banner: string | null) => void;
   openActivityModal: (req: ActivityModalRequest) => void;
   closeActivityModal: () => void;
+  openNPCDialogue: (npcId: string) => void;
+  chooseNPCOption: (optionId: string) => void;
+  closeDialogue: () => void;
   openJournal: () => void;
   closeJournal: () => void;
   toggleJournal: () => void;
@@ -368,6 +374,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   statusBanner: null,
   activeActivityModal: null,
   activeEvent: null,
+  activeDialogue: null,
+  dialogueReply: null,
   journalOpen: false,
   phoneOpen: false,
   touchControlsEnabled: isCoarsePointer,
@@ -393,6 +401,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   openActivityModal: (req) =>
     set({
       activeActivityModal: req,
+      activeDialogue: null,
+      dialogueReply: null,
       journalOpen: false,
       phoneOpen: false,
       inputBlocked: true,
@@ -402,7 +412,107 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const s = get();
     set({
       activeActivityModal: null,
-      inputBlocked: s.screen !== 'playing' || s.journalOpen || s.phoneOpen || Boolean(s.activeEvent),
+      inputBlocked:
+        s.screen !== 'playing' ||
+        s.journalOpen ||
+        s.phoneOpen ||
+        Boolean(s.activeEvent) ||
+        Boolean(s.activeDialogue),
+    });
+  },
+
+  openNPCDialogue: (npcId) => {
+    const s = get();
+    const rapport = s.relationships[npcId] ?? 50;
+    const session = buildNPCDialogue(npcId, rapport, s.currentScene);
+    if (!session) return;
+    set({
+      activeDialogue: session,
+      dialogueReply: null,
+      activeActivityModal: null,
+      journalOpen: false,
+      phoneOpen: false,
+      inputBlocked: true,
+    });
+  },
+
+  chooseNPCOption: (optionId) => {
+    const state = get();
+    const session = state.activeDialogue;
+    if (!session) return;
+    const opt = session.options.find((o) => o.id === optionId);
+    if (!opt) return;
+
+    if (opt.triggerDelegation) {
+      const ok = state.delegateProjectWork();
+      if (ok) {
+        set({
+          activeDialogue: session,
+          dialogueReply: opt.responseText,
+          inputBlocked: true,
+        });
+      }
+      return;
+    }
+
+    const nextResources = applyResourceDelta(state.resources, opt.deltas).next;
+    const nextMinutes = state.totalMinutes + opt.timeCost;
+    const afterTime =
+      opt.timeCost > 0 ? applyPassiveTimeDrain(nextResources, opt.timeCost, false) : nextResources;
+
+    const nextCooldowns = { ...state.cooldowns };
+    if (opt.cooldownKey && opt.cooldownMinutes) {
+      nextCooldowns[opt.cooldownKey] = nextMinutes + opt.cooldownMinutes;
+    }
+
+    const nextRelationships = { ...state.relationships };
+    if (opt.relationshipDelta) {
+      nextRelationships[session.npcId] = clamp(
+        (nextRelationships[session.npcId] ?? 50) + opt.relationshipDelta,
+        0,
+        100
+      );
+    }
+
+    const syncedTasks = syncTasksWithResources(state.tasks, afterTime);
+    const scheduled = processScheduledQueue(
+      state.scheduler,
+      nextMinutes,
+      syncedTasks,
+      afterTime,
+      state.activeLectureId
+    );
+    const wb = computeWellBeingScore(scheduled.nextResources);
+
+    set({
+      totalMinutes: nextMinutes,
+      resources: scheduled.nextResources,
+      tasks: scheduled.nextTasks,
+      activeLectureId: scheduled.nextActiveLectureId,
+      cooldowns: nextCooldowns,
+      relationships: nextRelationships,
+      dialogueReply: opt.responseText,
+      statusBanner: scheduled.banner ?? `${session.npcName}: ${opt.responseText}`,
+      wellBeingWeightedSum: state.wellBeingWeightedSum + wb * Math.max(1, opt.timeCost),
+      wellBeingTrackedMinutes: state.wellBeingTrackedMinutes + Math.max(1, opt.timeCost),
+    });
+
+    if (scheduled.shouldEndCampaign) {
+      get().finishCampaign();
+    }
+  },
+
+  closeDialogue: () => {
+    const s = get();
+    set({
+      activeDialogue: null,
+      dialogueReply: null,
+      inputBlocked:
+        s.screen !== 'playing' ||
+        Boolean(s.activeActivityModal) ||
+        s.journalOpen ||
+        s.phoneOpen ||
+        Boolean(s.activeEvent),
     });
   },
 
@@ -873,6 +983,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       inputBlocked: true,
       activeActivityModal: null,
       activeEvent: null,
+      activeDialogue: null,
+      dialogueReply: null,
       journalOpen: false,
       phoneOpen: false,
       bestScore,
@@ -923,6 +1035,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       statusBanner: mode === 'one_day_demo' ? '1-Day Demo Mode started!' : '3-Day Campaign started!',
       activeActivityModal: null,
       activeEvent: null,
+      activeDialogue: null,
+      dialogueReply: null,
       journalOpen: false,
       phoneOpen: false,
     });

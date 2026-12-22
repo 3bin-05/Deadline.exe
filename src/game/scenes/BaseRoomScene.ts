@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
+import type { NavGrid } from '../algorithms/pathfinding';
 import { gameBus } from '../bridge/eventBus';
 import { InteractableManager } from '../entities/Interactable';
+import { NPC } from '../entities/NPC';
 import { Player } from '../entities/Player';
 import { ClockTicker } from '../systems/ClockTicker';
+import { getNPCsInScene } from '../systems/NPCSystem';
 import { deriveGameTime } from '../systems/TimeSystem';
 import { useGameStore } from '../../store/gameStore';
 import type { SceneId } from '../../types/game';
@@ -30,6 +33,7 @@ export abstract class BaseRoomScene extends Phaser.Scene {
   protected clockTicker = new ClockTicker();
   protected wallsLayer?: Phaser.Tilemaps.TilemapLayer | null;
   protected furnitureLayer?: Phaser.Tilemaps.TilemapLayer | null;
+  protected npcs: NPC[] = [];
   private isTransitioning = false;
   private lightingOverlay?: Phaser.GameObjects.Rectangle;
 
@@ -88,6 +92,7 @@ export abstract class BaseRoomScene extends Phaser.Scene {
 
     this.interactables = new InteractableManager(this);
     this.registerSceneInteractables();
+    this.spawnScheduledNPCs(map);
 
     const unsubTime = gameBus.on('TIME_ADVANCED', () => {
       this.updateAmbientLighting();
@@ -99,6 +104,10 @@ export abstract class BaseRoomScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       unsubTime();
+      for (const npc of this.npcs) {
+        npc.destroy();
+      }
+      this.npcs = [];
       this.interactables?.destroy();
       this.interactables = undefined;
       this.player?.destroy();
@@ -183,7 +192,15 @@ export abstract class BaseRoomScene extends Phaser.Scene {
     }
 
     const doSwitch = () => {
-      useGameStore.getState().setInputBlocked(false);
+      const s = useGameStore.getState();
+      s.setInputBlocked(
+        s.screen !== 'playing' ||
+          Boolean(s.activeEvent) ||
+          Boolean(s.activeDialogue) ||
+          Boolean(s.activeActivityModal) ||
+          s.journalOpen ||
+          s.phoneOpen
+      );
       gameBus.emit('LOCATION_CHANGED', { from: fromId, to: targetId, spawnKey });
       this.scene.start(SCENE_KEY_BY_ID[targetId], { spawnKey });
     };
@@ -196,8 +213,60 @@ export abstract class BaseRoomScene extends Phaser.Scene {
     }
   }
 
+  private spawnScheduledNPCs(map: Phaser.Tilemaps.Tilemap): void {
+    const navGrid: NavGrid = {
+      mapKey: this.mapKey,
+      version: 1,
+      width: map.width,
+      height: map.height,
+      isWalkable: (tx, ty) => {
+        const wTile = this.wallsLayer?.getTileAt(tx, ty);
+        const fTile = this.furnitureLayer?.getTileAt(tx, ty);
+        const blockedWall = Boolean(wTile && wTile.index > 0);
+        const blockedFurn = Boolean(fTile && fTile.index > 0);
+        return !blockedWall && !blockedFurn;
+      },
+    };
+
+    const scheduled = getNPCsInScene(this.sceneId, useGameStore.getState().totalMinutes);
+    for (const { npc, slot } of scheduled) {
+      const entity = new NPC(
+        this,
+        npc.id,
+        npc.name,
+        npc.spriteKey,
+        slot.state,
+        slot.tile,
+        slot.patrolTile,
+        navGrid
+      );
+      if (this.player) {
+        this.physics.add.collider(this.player, entity);
+      }
+      this.npcs.push(entity);
+
+      this.interactables?.register({
+        id: `npc_${npc.id}`,
+        label: npc.name,
+        actionHint: `Talk (${npc.role})`,
+        x: entity.x,
+        y: entity.y,
+        getPosition: () => ({ x: entity.x, y: entity.y }),
+        radius: 52,
+        onInteract: () => {
+          this.playSfx('sfx_interact');
+          useGameStore.getState().openNPCDialogue(npc.id);
+        },
+      });
+    }
+  }
+
   override update(_time: number, delta: number): void {
     this.clockTicker.tick(delta);
+    const blocked = useGameStore.getState().inputBlocked || this.isTransitioning;
+    for (const npc of this.npcs) {
+      npc.updateNPC(delta, blocked);
+    }
     if (!this.player || this.isTransitioning) return;
     this.player.updateMovement();
     this.interactables?.update(this.player.x, this.player.y);

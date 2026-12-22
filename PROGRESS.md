@@ -1,7 +1,7 @@
 # Deadline.exe — Development Progress
 
 ## Current Phase
-**Phase 6 — NPC Behavior** (Starting)
+**Phase 7 — Visual and Audio Polish** (Starting)
 
 ## Completed
 - **Phase 0 — Planning and Initialization** (committed `75d5ee2`)
@@ -9,24 +9,24 @@
 - **Phase 2 — Core Simulation** (committed `0bac7c4`)
 - **Phase 3 — Tasks and Deadlines** (committed `b950304`)
 - **Phase 4 — World Expansion** (committed `a021289`)
-- **Phase 5 — Procedural Events and Storyline**
-  - Implemented `SeededRandom` (`src/game/algorithms/seededRandom.ts`, Mulberry32) and `selectWeightedItem` (`src/game/algorithms/weightedSelection.ts`) with serializable RNG state.
-  - Created 24 data-driven procedural events in `src/data/events.json` across Academic, Project, Personal/Monsoon, and Positive categories plus branching delayed chains (`evt_critical_bug` -> `evt_arjun_fix` / `evt_deploy_fail`).
-  - Implemented `EventSystem` (`src/game/systems/EventSystem.ts`) enforcing preconditions, cooldowns, max occurrences, minimum spacing, Focus Mode filtering, and single-blocking-event invariants.
-  - Built `EventModal` with speaker portraits, typewriter animation + click-to-skip, and `SmartphoneModal` (`F`) with Alerts, Schedule, Team delegation, and Focus Mode / Social feed.
-  - Verified: `typecheck`, `lint`, `vitest` (15/15 passed), `build` (success), `test:e2e` (6/6 passed in Chromium in 15.7s, 0 errors).
+- **Phase 5 — Procedural Events and Storyline** (committed `b2f375f`)
+- **Phase 6 — NPC Behavior**
+  - Implemented 4-directional A* pathfinding (`src/game/algorithms/pathfinding.ts`) with Manhattan distance heuristic, bounded 128-entry LRU cache, and map-version invalidation.
+  - Added 5 named NPCs (`arjun`, `maya`, `nair`, `rahul`, `manager`) with hourly schedules and FSM states in `src/data/npcSchedules.json` and `src/game/systems/NPCSystem.ts`.
+  - Built `NPC` Phaser sprite entity (`src/game/entities/NPC.ts`) with 4-dir animations, name tags, collision bodies, and dynamic position tracking in `InteractableManager`.
+  - Built `DialogueModal` (`src/components/modals/DialogueModal.tsx`) with character portraits, rapport tracking, and meaningful gameplay assistance options.
+  - Verified: `typecheck`, `lint`, `vitest` (18/18 passed), `build` (success), `test:e2e` (7/7 passed in Chromium in 22.8s, 0 errors).
 
 ## Remaining Work
-- Phase 6: 5+ named NPCs, daily schedules, FSM, A* pathfinding with bounded cache, NPC dialogue & assistance.
-- Phase 7: Enhanced lighting, rain particles, audio BGM/SFX cues, main menu & UI polish.
-- Phase 8: Scoring polish, 6 endings, replayability, main menu difficulty & demo mode selector.
-- Phase 9: Save/Continue persistence with Zod validation, asset optimization, caching, adaptive quality.
-- Phase 10: Comprehensive unit & Playwright E2E tests, playthrough balancing.
+- Phase 7: Rain/monsoon particle pool, audio BGM/SFX manager (no duplicate overlapping tracks), environmental storytelling (deadline papers/laptop glow), Main Menu, Settings/Accessibility modal.
+- Phase 8: Endings & replayability polish (difficulty scaling, 1-day demo vs 3-day campaign from Main Menu, Credits & How to Play).
+- Phase 9: Save/Continue localStorage persistence with Zod schema validation + backup recovery, adaptive quality scaling.
+- Phase 10: Comprehensive multi-strategy playthrough balancing & full unit/E2E verification.
 - Phase 11–12: GitHub Actions CI, Vercel config, README, submission documentation.
 
 ## Test Results
-- Unit: `15 passed (15)` (`smoke.test.ts`, `virtualInput.test.ts`, `simulationCore.test.ts`, `tasksAndScheduler.test.ts`, `eventEngine.test.ts`)
-- E2E: `6 passed (6)` (`smoke.spec.ts`, `phase1-movement.spec.ts`, `phase2-simulation.spec.ts`, `phase3-tasks.spec.ts`, `phase4-world.spec.ts`, `phase5-events-phone.spec.ts`)
+- Unit: `18 passed (18)` across 6 test files
+- E2E: `7 passed (7)` across 7 browser test specs
 
 ## Known Limitations
-- NPCs currently appear in Campus/Interior scenes starting in Phase 6.
+- Main Menu & Save/Continue screen are added in Phases 7–9 (game currently boots directly into Day 1 gameplay).

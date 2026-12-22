@@ -30,6 +30,13 @@ test('Phase 4 player commutes from Bedroom to Campus and enters Library / return
   await expect(page.locator('main[data-scene="campus"]')).toBeVisible({ timeout: 5000 });
   await expect(page.getByTestId('hud-time')).toHaveText(/07:2\d AM/);
 
+  // Dismiss morning brief event if triggered by commute clock advance
+  const intro = page.getByRole('dialog', { name: /Notifications Flood/ });
+  if (await intro.isVisible().catch(() => false)) {
+    await intro.getByRole('button', { name: /Check deadlines on the move/ }).click();
+    await expect(intro).toBeHidden();
+  }
+
   // Walk north-west toward Hostel Gate? Actually we spawned at (5.5, 14.5), Hostel Gate is at (3.5, 14.5)
   await page.keyboard.down('KeyA');
   await page.waitForTimeout(450);

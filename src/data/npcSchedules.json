@@ -1,0 +1,138 @@
+[
+  {
+    "id": "arjun",
+    "name": "Arjun",
+    "role": "Project Teammate",
+    "spriteKey": "npc_arjun",
+    "schedule": [
+      {
+        "startHour": 0,
+        "endHour": 10,
+        "location": "campus",
+        "state": "walking",
+        "tile": { "x": 12, "y": 8 },
+        "patrolTile": { "x": 15, "y": 9 }
+      },
+      {
+        "startHour": 10,
+        "endHour": 16,
+        "location": "library",
+        "state": "working",
+        "tile": { "x": 9, "y": 7 },
+        "patrolTile": { "x": 11, "y": 7 }
+      },
+      {
+        "startHour": 16,
+        "endHour": 24,
+        "location": "campus",
+        "state": "idle",
+        "tile": { "x": 14, "y": 9 },
+        "patrolTile": { "x": 11, "y": 9 }
+      }
+    ]
+  },
+  {
+    "id": "maya",
+    "name": "Maya",
+    "role": "Academic Peer",
+    "spriteKey": "npc_maya",
+    "schedule": [
+      {
+        "startHour": 0,
+        "endHour": 11,
+        "location": "classroom",
+        "state": "attending_class",
+        "tile": { "x": 4, "y": 5 },
+        "patrolTile": { "x": 4, "y": 7 }
+      },
+      {
+        "startHour": 11,
+        "endHour": 20,
+        "location": "library",
+        "state": "working",
+        "tile": { "x": 6, "y": 7 },
+        "patrolTile": { "x": 8, "y": 7 }
+      },
+      {
+        "startHour": 20,
+        "endHour": 24,
+        "location": "campus",
+        "state": "returning_home",
+        "tile": { "x": 7, "y": 14 },
+        "patrolTile": { "x": 10, "y": 14 }
+      }
+    ]
+  },
+  {
+    "id": "nair",
+    "name": "Prof. Nair",
+    "role": "Faculty Advisor",
+    "spriteKey": "npc_nair",
+    "schedule": [
+      {
+        "startHour": 0,
+        "endHour": 17,
+        "location": "classroom",
+        "state": "working",
+        "tile": { "x": 7, "y": 3 },
+        "patrolTile": { "x": 9, "y": 3 }
+      },
+      {
+        "startHour": 17,
+        "endHour": 24,
+        "location": "campus",
+        "state": "walking",
+        "tile": { "x": 6, "y": 6 },
+        "patrolTile": { "x": 6, "y": 8 }
+      }
+    ]
+  },
+  {
+    "id": "rahul",
+    "name": "Rahul",
+    "role": "Hostel & Campus Friend",
+    "spriteKey": "npc_rahul",
+    "schedule": [
+      {
+        "startHour": 0,
+        "endHour": 12,
+        "location": "campus",
+        "state": "walking",
+        "tile": { "x": 18, "y": 8 },
+        "patrolTile": { "x": 21, "y": 9 }
+      },
+      {
+        "startHour": 12,
+        "endHour": 18,
+        "location": "cafeteria",
+        "state": "idle",
+        "tile": { "x": 10, "y": 7 },
+        "patrolTile": { "x": 10, "y": 9 }
+      },
+      {
+        "startHour": 18,
+        "endHour": 24,
+        "location": "campus",
+        "state": "idle",
+        "tile": { "x": 16, "y": 10 },
+        "patrolTile": { "x": 13, "y": 10 }
+      }
+    ]
+  },
+  {
+    "id": "manager",
+    "name": "Chechi (Manager)",
+    "role": "Cafeteria Manager",
+    "spriteKey": "npc_manager",
+    "schedule": [
+      {
+        "startHour": 0,
+        "endHour": 24,
+        "location": "cafeteria",
+        "state": "working",
+        "tile": { "x": 7, "y": 4 },
+        "patrolTile": { "x": 6, "y": 4 }
+      }
+    ]
+  }
+]
