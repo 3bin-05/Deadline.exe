@@ -80,6 +80,7 @@ export class BedroomScene extends BaseRoomScene {
           title: 'Study Desk — Academics',
           activityIds: ['study_bedroom', 'assignment_bedroom'],
           submittableTaskIds: ['task_assignment', 'task_exam'],
+          theme: 'book',
         });
       },
     });
@@ -97,6 +98,7 @@ export class BedroomScene extends BaseRoomScene {
           title: 'Laptop — Group Project & Digital Work',
           activityIds: ['coding_project', 'scroll_social'],
           submittableTaskIds: ['task_project'],
+          theme: 'laptop',
         });
       },
     });
@@ -113,6 +115,7 @@ export class BedroomScene extends BaseRoomScene {
         useGameStore.getState().openActivityModal({
           title: 'Bookshelf — Quick Review',
           activityIds: ['review_notes', 'drink_free_water'],
+          theme: 'book',
         });
       },
     });

@@ -35,6 +35,7 @@ export class LibraryScene extends BaseRoomScene {
         useGameStore.getState().openActivityModal({
           title: 'Library — Quiet Study Carrel',
           activityIds: ['library_deep_study', 'library_research'],
+          theme: 'book',
         });
       },
     });
@@ -52,6 +53,7 @@ export class LibraryScene extends BaseRoomScene {
           title: 'Library Terminal — Project Work',
           activityIds: ['coding_project', 'library_research'],
           submittableTaskIds: ['task_project'],
+          theme: 'laptop',
         });
       },
     });
@@ -68,6 +70,7 @@ export class LibraryScene extends BaseRoomScene {
         useGameStore.getState().openActivityModal({
           title: 'Reference Section — Assignment Research',
           activityIds: ['library_research', 'library_deep_study'],
+          theme: 'book',
         });
       },
     });

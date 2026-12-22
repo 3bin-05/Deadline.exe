@@ -36,6 +36,7 @@ export class ClassroomScene extends BaseRoomScene {
           title: 'Faculty Podium — Submissions & Exam',
           activityIds: ['attend_lecture'],
           submittableTaskIds: ['task_assignment', 'task_exam'],
+          theme: 'book',
         });
       },
     });
@@ -52,6 +53,7 @@ export class ClassroomScene extends BaseRoomScene {
         useGameStore.getState().openActivityModal({
           title: 'Classroom — Lecture & Notes',
           activityIds: ['attend_lecture'],
+          theme: 'book',
         });
       },
     });

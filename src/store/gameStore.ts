@@ -61,6 +61,7 @@ export interface ActivityModalRequest {
   title: string;
   activityIds: string[];
   submittableTaskIds?: string[];
+  theme?: 'default' | 'book' | 'laptop';
 }
 
 export interface PhoneNotification {
