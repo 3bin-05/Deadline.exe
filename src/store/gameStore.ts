@@ -850,18 +850,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     let updatedResources = result.nextResources;
     let nextAttended = state.attendedLectureIds;
-    if (
-      activityId === 'attend_lecture' &&
-      state.activeLectureId &&
-      !state.attendedLectureIds.includes(state.activeLectureId)
-    ) {
-      nextAttended = [...state.attendedLectureIds, state.activeLectureId];
-      updatedResources = {
-        ...updatedResources,
-        classesAttended: updatedResources.classesAttended + 1,
-      };
-    }
-
     const syncedTasks = syncTasksWithResources(state.tasks, updatedResources);
     const scheduled = processScheduledQueue(
       state.scheduler,
@@ -870,6 +858,20 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       updatedResources,
       state.activeLectureId
     );
+    const activeOrStartedLecture = state.activeLectureId ?? scheduled.nextActiveLectureId;
+    if (
+      activityId === 'attend_lecture' &&
+      activeOrStartedLecture &&
+      !state.attendedLectureIds.includes(activeOrStartedLecture)
+    ) {
+      nextAttended = [...state.attendedLectureIds, activeOrStartedLecture];
+      updatedResources = {
+        ...scheduled.nextResources,
+        classesAttended: scheduled.nextResources.classesAttended + 1,
+      };
+    } else {
+      updatedResources = scheduled.nextResources;
+    }
 
     const nextCooldowns = { ...state.cooldowns };
     if (result.nextCooldownAt !== undefined) {
@@ -881,7 +883,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     set({
       totalMinutes: nextMinutes,
-      resources: scheduled.nextResources,
+      resources: updatedResources,
       tasks: scheduled.nextTasks,
       activeLectureId: scheduled.nextActiveLectureId,
       attendedLectureIds: nextAttended,
