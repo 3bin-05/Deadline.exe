@@ -80,8 +80,8 @@ export abstract class BaseRoomScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
 
     const spawns = this.getSpawnPoints();
-    const fallbackSpawn =
-      (data?.spawnKey && spawns[data.spawnKey]) || spawns.default || { x: 256, y: 200 };
+    const fallbackSpawn = (data?.spawnKey && spawns[data.spawnKey]) ||
+      spawns.default || { x: 256, y: 200 };
     const spawn =
       data?.customX !== undefined && data?.customY !== undefined
         ? { x: data.customX, y: data.customY }

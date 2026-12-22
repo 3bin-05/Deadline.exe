@@ -73,12 +73,10 @@ export function computeCampaignScore(input: EndingEvaluationInput): ScoreBreakdo
   };
 }
 
-export function evaluateEnding(
-  input: EndingEvaluationInput,
-  score: ScoreBreakdown
-): EndingResult {
+export function evaluateEnding(input: EndingEvaluationInput, score: ScoreBreakdown): EndingResult {
   const projectDone = input.tasks.find((t) => t.id === 'task_project')?.status === 'submitted';
-  const assignmentDone = input.tasks.find((t) => t.id === 'task_assignment')?.status === 'submitted';
+  const assignmentDone =
+    input.tasks.find((t) => t.id === 'task_assignment')?.status === 'submitted';
   const examTask = input.tasks.find((t) => t.id === 'task_exam');
   const projectTask = input.tasks.find((t) => t.id === 'task_project');
   const assignmentTask = input.tasks.find((t) => t.id === 'task_assignment');
@@ -138,7 +136,8 @@ export function evaluateEnding(
       subtitle: 'Everything submitted — at the cost of your health.',
       summary:
         'You crossed the finish line on paper, but running on empty turned every late-night hour into an uphill crawl.',
-      advice: 'Try trading one late-night grind session for a full sleep or cafeteria meal to keep efficiency high.',
+      advice:
+        'Try trading one late-night grind session for a full sleep or cafeteria meal to keep efficiency high.',
     };
   }
 
@@ -149,7 +148,8 @@ export function evaluateEnding(
       subtitle: 'Submitted with seconds to spare.',
       summary:
         'Through sheer adrenaline and tight clock-watching, your major deliverables landed right before the buzzer.',
-      advice: 'Starting key modules on Day 1 morning lowers stress and avoids risky deadline bottlenecks.',
+      advice:
+        'Starting key modules on Day 1 morning lowers stress and avoids risky deadline bottlenecks.',
     };
   }
 
@@ -160,7 +160,8 @@ export function evaluateEnding(
       subtitle: 'A few bumps along the way, but still standing.',
       summary:
         'You missed one or more targets under unexpected campus pressure, yet preserved enough balance to bounce back.',
-      advice: 'Use the Library for high-efficiency study and check the Task Journal early to spot tight deadlines.',
+      advice:
+        'Use the Library for high-efficiency study and check the Task Journal early to spot tight deadlines.',
     };
   }
 
@@ -170,6 +171,7 @@ export function evaluateEnding(
     subtitle: 'Too many plates spinning at once.',
     summary:
       'Piling up responsibilities while fatigued caused cascading delays across your assignments, project, and exam prep.',
-    advice: 'Focus on fewer high-importance deadlines first, eat regularly, and sleep before efficiency drops to 20%.',
+    advice:
+      'Focus on fewer high-importance deadlines first, eat regularly, and sleep before efficiency drops to 20%.',
   };
 }

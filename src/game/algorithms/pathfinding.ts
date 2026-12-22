@@ -47,11 +47,7 @@ export function getPathCacheSize(): number {
   return pathCache.size;
 }
 
-export function findPathAStar(
-  grid: NavGrid,
-  start: GridPoint,
-  goal: GridPoint
-): GridPoint[] {
+export function findPathAStar(grid: NavGrid, start: GridPoint, goal: GridPoint): GridPoint[] {
   if (
     start.x < 0 ||
     start.y < 0 ||

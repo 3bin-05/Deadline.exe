@@ -20,9 +20,7 @@ export function SmartphoneModal() {
 
   if (!open) return null;
 
-  const visibleNotifs = focusModeEnabled
-    ? notifications.filter((n) => n.critical)
-    : notifications;
+  const visibleNotifs = focusModeEnabled ? notifications.filter((n) => n.critical) : notifications;
 
   return (
     <div
@@ -58,7 +56,9 @@ export function SmartphoneModal() {
             type="button"
             onClick={() => setTab('messages')}
             className={`pixel-btn py-1.5 flex items-center justify-center gap-1 cursor-pointer ${
-              tab === 'messages' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'
+              tab === 'messages'
+                ? 'bg-amber-500 text-slate-950 font-bold'
+                : 'bg-slate-800 text-slate-300'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
@@ -68,7 +68,9 @@ export function SmartphoneModal() {
             type="button"
             onClick={() => setTab('calendar')}
             className={`pixel-btn py-1.5 flex items-center justify-center gap-1 cursor-pointer ${
-              tab === 'calendar' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'
+              tab === 'calendar'
+                ? 'bg-amber-500 text-slate-950 font-bold'
+                : 'bg-slate-800 text-slate-300'
             }`}
           >
             <Calendar className="w-3.5 h-3.5" />
@@ -78,7 +80,9 @@ export function SmartphoneModal() {
             type="button"
             onClick={() => setTab('team')}
             className={`pixel-btn py-1.5 flex items-center justify-center gap-1 cursor-pointer ${
-              tab === 'team' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'
+              tab === 'team'
+                ? 'bg-amber-500 text-slate-950 font-bold'
+                : 'bg-slate-800 text-slate-300'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -88,7 +92,9 @@ export function SmartphoneModal() {
             type="button"
             onClick={() => setTab('focus')}
             className={`pixel-btn py-1.5 flex items-center justify-center gap-1 cursor-pointer ${
-              tab === 'focus' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'
+              tab === 'focus'
+                ? 'bg-amber-500 text-slate-950 font-bold'
+                : 'bg-slate-800 text-slate-300'
             }`}
           >
             <Shield className="w-3.5 h-3.5" />
@@ -194,7 +200,9 @@ export function SmartphoneModal() {
                   type="button"
                   onClick={toggleFocusMode}
                   className={`pixel-btn w-full py-2 font-bold cursor-pointer ${
-                    focusModeEnabled ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-100'
+                    focusModeEnabled
+                      ? 'bg-emerald-500 text-slate-950'
+                      : 'bg-slate-800 text-slate-100'
                   }`}
                 >
                   {focusModeEnabled ? 'Disable Focus Mode' : 'Enable Focus Mode'}

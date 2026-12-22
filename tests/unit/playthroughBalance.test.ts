@@ -13,7 +13,10 @@ function resolveAnyBlockingEvent(preferFirst = true) {
   }
 }
 
-function runAndResolve(scene: 'bedroom' | 'campus' | 'classroom' | 'library' | 'cafeteria', act: string) {
+function runAndResolve(
+  scene: 'bedroom' | 'campus' | 'classroom' | 'library' | 'cafeteria',
+  act: string
+) {
   useGameStore.getState().setCurrentScene(scene);
   const res = useGameStore.getState().runActivity(act);
   resolveAnyBlockingEvent(true);
@@ -53,7 +56,9 @@ describe('Phase 10 multi-strategy playthrough balancing', () => {
     expect(useGameStore.getState().submitTaskById('task_assignment').ok).toBe(true);
 
     if (useGameStore.getState().totalMinutes < 1440 + 9 * 60 + 30) {
-      useGameStore.getState().advanceTime(1440 + 9 * 60 + 5 - useGameStore.getState().totalMinutes, true);
+      useGameStore
+        .getState()
+        .advanceTime(1440 + 9 * 60 + 5 - useGameStore.getState().totalMinutes, true);
       resolveAnyBlockingEvent(true);
       runAndResolve('classroom', 'attend_lecture'); // Day 2 AM lecture
     }

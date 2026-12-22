@@ -47,7 +47,11 @@ export function SettingsModal() {
               }}
               className="pixel-btn px-2.5 py-1 bg-slate-800 text-slate-200 flex items-center gap-1 cursor-pointer"
             >
-              {audio.muted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
+              {audio.muted ? (
+                <VolumeX className="w-3.5 h-3.5 text-rose-400" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+              )}
               {audio.muted ? 'Muted' : 'Audio On'}
             </button>
           </div>

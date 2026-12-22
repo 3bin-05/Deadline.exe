@@ -130,11 +130,7 @@ export function syncTasksWithResources(
       : task.currentProgress;
 
     const nextStatus: TaskStatus =
-      progress >= task.requiredProgress
-        ? 'completed'
-        : progress > 0
-          ? 'in_progress'
-          : 'available';
+      progress >= task.requiredProgress ? 'completed' : progress > 0 ? 'in_progress' : 'available';
 
     return {
       ...task,
@@ -181,7 +177,10 @@ export function getNextUpcomingTask(
   return candidates[0] ?? null;
 }
 
-export function canSubmitTask(task: TaskDefinition, currentLocation: SceneId): {
+export function canSubmitTask(
+  task: TaskDefinition,
+  currentLocation: SceneId
+): {
   ok: boolean;
   reason?: string;
 } {
@@ -222,7 +221,9 @@ export function submitTask(
   }
 
   const nextTasks = tasks.map((t) =>
-    t.id === taskId ? { ...t, status: 'submitted' as TaskStatus, submittedAtMinutes: currentMinutes } : t
+    t.id === taskId
+      ? { ...t, status: 'submitted' as TaskStatus, submittedAtMinutes: currentMinutes }
+      : t
   );
   return { ok: true, nextTasks };
 }

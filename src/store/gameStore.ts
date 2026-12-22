@@ -602,7 +602,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       journalOpen: false,
       inputBlocked:
-        s.screen !== 'playing' || Boolean(s.activeActivityModal) || s.phoneOpen || Boolean(s.activeEvent),
+        s.screen !== 'playing' ||
+        Boolean(s.activeActivityModal) ||
+        s.phoneOpen ||
+        Boolean(s.activeEvent),
     });
   },
 
@@ -626,7 +629,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       phoneOpen: false,
       inputBlocked:
-        s.screen !== 'playing' || Boolean(s.activeActivityModal) || s.journalOpen || Boolean(s.activeEvent),
+        s.screen !== 'playing' ||
+        Boolean(s.activeActivityModal) ||
+        s.journalOpen ||
+        Boolean(s.activeEvent),
     });
   },
 
@@ -726,9 +732,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       phoneOpen: false,
       settingsOpen: false,
       hasSavedGame: true,
-      statusBanner: recoveredFromBackup
-        ? 'Recovered run from backup save!'
-        : 'Saved run loaded.',
+      statusBanner: recoveredFromBackup ? 'Recovered run from backup save!' : 'Saved run loaded.',
     });
 
     gameBus.emit('LOAD_SAVED_SCENE', {
@@ -1146,7 +1150,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       resources: nextResources,
       delegatedCount: state.delegatedCount + 1,
       cooldowns: { ...state.cooldowns, delegate_arjun: nextMinutes + 240 },
-      decisions: [...state.decisions, `Coordinated project module with Arjun (+${gain}% incoming).`],
+      decisions: [
+        ...state.decisions,
+        `Coordinated project module with Arjun (+${gain}% incoming).`,
+      ],
       phoneOpen: false,
       inputBlocked: false,
       statusBanner: 'Coordinated with Arjun (15m). He will push a module update in 90m!',
@@ -1231,7 +1238,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       campaignSummary: null,
       inputBlocked: false,
       interactPrompt: null,
-      statusBanner: mode === 'one_day_demo' ? '1-Day Demo Mode started!' : '3-Day Campaign started!',
+      statusBanner:
+        mode === 'one_day_demo' ? '1-Day Demo Mode started!' : '3-Day Campaign started!',
       activeActivityModal: null,
       activeEvent: null,
       activeDialogue: null,

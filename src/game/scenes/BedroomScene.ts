@@ -21,9 +21,7 @@ export class BedroomScene extends BaseRoomScene {
     this.laptopGlow = this.add
       .rectangle(7 * 32 + 16, 2 * 32 + 12, 26, 20, 0x38bdf8, 0.16)
       .setDepth(5);
-    const incomplete = useGameStore
-      .getState()
-      .tasks.filter((t) => t.status !== 'submitted').length;
+    const incomplete = useGameStore.getState().tasks.filter((t) => t.status !== 'submitted').length;
     if (incomplete > 0) {
       // Subtle paper/sticky-note clutter near study desk
       this.add.rectangle(5 * 32 + 24, 3 * 32 + 8, 6, 4, 0xfef3c7, 0.85).setDepth(4);

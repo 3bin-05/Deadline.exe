@@ -1,22 +1,27 @@
 # Deadline.exe — Development Progress
 
 ## Current Phase
-**Phase 11 & 12 — Deployment & Hackathon Submission Preparation** (Starting)
+
+**Phase 11 & 12 — Deployment & Hackathon Submission Ready** (Complete locally)
 
 ## Completed
-- **Phase 0–9** (committed through `fcb381d`)
-- **Phase 10 — Testing and Balancing**
-  - Fixed early-arrival lecture attendance overlap in `gameStore.ts` so arriving slightly before scheduled class start still marks attendance cleanly.
-  - Added `tests/unit/playthroughBalance.test.ts` validating balanced 3-day strategy (`score >= 75`), sleep-deprived efficiency collapse, zero-money soft-lock immunity via free cafeteria recovery, and rest-heavy deadline misses.
-  - Added `tests/e2e/phase10-mobile-and-full-run.spec.ts` verifying mobile landscape viewport (`844x390`), on-screen touch controls, full 1-Day Demo completion through EndGame scorecard, and Play Again reset.
-  - Verified: `typecheck`, `lint`, `vitest` (26/26 passed), `build` (success), `test:e2e` (10/10 passed in Chromium in 36.9s, 0 console/network errors).
 
-## Remaining Work
-- Phase 11 & 12: Add `vercel.json` (static Vite SPA + smart caching headers), `.github/workflows/ci.yml`, `README.md`, and `SUBMISSION.md` (demo script + Devpost description + verified build checks).
+- **Phase 0–10** (committed through `dbc4321`)
+- **Phase 11 & 12 — Deployment & Submission Preparation**
+  - Added `vercel.json` for static Vite SPA deployment (`dist/`, revalidation headers on `index.html` and `manifest.json`, immutable caching for hashed JS/CSS chunks).
+  - Added `.github/workflows/ci.yml` running `npm ci`, lint, typecheck, Vitest unit tests, Vite production build, and Playwright Chromium E2E tests.
+  - Added comprehensive `README.md` and `SUBMISSION.md` (two-sentence Devpost description, 60s demo script, pre-submission checklist).
+  - Verified all local assets (`public/assets/manifest.json`: 32 files, 756.7 KB total).
 
-## Test Results
-- Unit: `26 passed (26)` across 9 test files
-- E2E: `10 passed (10)` across 10 browser test specs
+## Test Results (Final Run)
 
-## Known Limitations
-- Public GitHub repository push & Vercel URL verification require user's GitHub/Vercel credentials outside local workspace.
+- `npm run typecheck`: 0 errors (TypeScript strict mode)
+- `npm run lint`: 0 errors / 0 warnings
+- `npm run test`: 26 passed (26) across 9 Vitest suites
+- `npm run build`: Production bundle built cleanly (`dist/`)
+- `npm run test:e2e`: 10 passed (10) in Chromium with 0 uncaught page/console errors and 0 failed asset requests
+
+## Known Limitations & Remaining External Steps
+
+- Optional P2 features (standalone coding/exam/focus mini-games, 7-day extended campaign, IndexedDB replay history, Vite PWA/Workbox) were intentionally deferred to keep P0/P1 core gameplay rock-solid and thoroughly verified.
+- Public GitHub push and live Vercel deployment verification require the user's GitHub/Vercel account credentials outside this local environment.

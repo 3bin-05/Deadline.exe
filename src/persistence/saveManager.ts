@@ -72,9 +72,10 @@ export function writeSaveToStorage(
   }
 }
 
-export function readSaveFromStorage(
-  storage: StorageLike | null = getBrowserStorage()
-): { save: SaveFilePayload | null; recoveredFromBackup: boolean } {
+export function readSaveFromStorage(storage: StorageLike | null = getBrowserStorage()): {
+  save: SaveFilePayload | null;
+  recoveredFromBackup: boolean;
+} {
   if (!storage) return { save: null, recoveredFromBackup: false };
 
   const tryParse = (key: string): SaveFilePayload | null => {

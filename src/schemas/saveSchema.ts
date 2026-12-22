@@ -38,9 +38,7 @@ export const TaskDefinitionSchema = z.object({
   currentProgress: z.number(),
   importance: z.number(),
   submissionLocations: z.array(SceneIdSchema),
-  progressResourceKey: z
-    .enum(['assignmentProgress', 'projectProgress', 'academicPrep'])
-    .optional(),
+  progressResourceKey: z.enum(['assignmentProgress', 'projectProgress', 'academicPrep']).optional(),
   dependencies: z.array(z.string()),
   status: TaskStatusSchema,
   submittedAtMinutes: z.number().optional(),

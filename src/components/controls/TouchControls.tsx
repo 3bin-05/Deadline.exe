@@ -1,6 +1,10 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Bell, CheckSquare, Pause, Smartphone } from 'lucide-react';
-import { queueVirtualInteract, setVirtualJoystick, virtualInput } from '../../game/input/virtualInput';
+import {
+  queueVirtualInteract,
+  setVirtualJoystick,
+  virtualInput,
+} from '../../game/input/virtualInput';
 import { useGameStore } from '../../store/gameStore';
 
 interface TouchControlsProps {

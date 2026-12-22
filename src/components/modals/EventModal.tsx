@@ -68,7 +68,9 @@ export function EventModal() {
           )}
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <span className={`px-1.5 py-0.5 text-[10px] border font-bold uppercase ${badgeColor}`}>
+              <span
+                className={`px-1.5 py-0.5 text-[10px] border font-bold uppercase ${badgeColor}`}
+              >
                 {activeEvent.category}
               </span>
               {activeEvent.severity === 'positive' ? (

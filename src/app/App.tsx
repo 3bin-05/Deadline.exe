@@ -150,7 +150,11 @@ function GameOverlayShell() {
       <SettingsModal />
       <EndGameModal />
       {screen === 'playing' && (
-        <TouchControls onOpenPhone={togglePhone} onOpenTasks={toggleJournal} onTogglePause={togglePause} />
+        <TouchControls
+          onOpenPhone={togglePhone}
+          onOpenTasks={toggleJournal}
+          onTogglePause={togglePause}
+        />
       )}
     </>
   );
@@ -162,7 +166,10 @@ export function App() {
 
   return (
     <AppErrorBoundary>
-      <main data-scene={currentScene} className="relative w-screen h-screen overflow-hidden bg-[#0e1118]">
+      <main
+        data-scene={currentScene}
+        className="relative w-screen h-screen overflow-hidden bg-[#0e1118]"
+      >
         {engineError ? (
           <div className="w-full h-full flex items-center justify-center p-6">
             <div className="pixel-panel max-w-md p-6 text-center space-y-4">

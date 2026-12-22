@@ -38,7 +38,9 @@ function main() {
     assets,
   };
   fs.writeFileSync(path.join(ASSETS_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2));
-  console.log(`Asset manifest verified: ${files.length} files, ${(totalBytes / 1024).toFixed(1)} KB total.`);
+  console.log(
+    `Asset manifest verified: ${files.length} files, ${(totalBytes / 1024).toFixed(1)} KB total.`
+  );
 }
 
 main();

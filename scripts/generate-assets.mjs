@@ -910,7 +910,9 @@ function main() {
   }
   generateParticlesAndUI();
   generateAudio();
-  console.log('Generated all Deadline.exe pixel-art tilesets, characters, portraits, UI, and audio assets.');
+  console.log(
+    'Generated all Deadline.exe pixel-art tilesets, characters, portraits, UI, and audio assets.'
+  );
 }
 
 main();

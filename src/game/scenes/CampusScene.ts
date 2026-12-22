@@ -33,10 +33,22 @@ export class CampusScene extends BaseRoomScene {
       backgroundColor: '#1e293b',
       padding: { x: 4, y: 2 },
     };
-    this.add.text(5 * 32 + 16, 2 * 32 + 8, 'CLASSROOM', labelStyle).setOrigin(0.5).setDepth(500);
-    this.add.text(13 * 32 + 16, 2 * 32 + 8, 'LIBRARY', labelStyle).setOrigin(0.5).setDepth(500);
-    this.add.text(20 * 32 + 16, 2 * 32 + 8, 'CAFETERIA', labelStyle).setOrigin(0.5).setDepth(500);
-    this.add.text(3 * 32 + 16, 13 * 32 + 18, 'HOSTEL BUS', labelStyle).setOrigin(0.5).setDepth(500);
+    this.add
+      .text(5 * 32 + 16, 2 * 32 + 8, 'CLASSROOM', labelStyle)
+      .setOrigin(0.5)
+      .setDepth(500);
+    this.add
+      .text(13 * 32 + 16, 2 * 32 + 8, 'LIBRARY', labelStyle)
+      .setOrigin(0.5)
+      .setDepth(500);
+    this.add
+      .text(20 * 32 + 16, 2 * 32 + 8, 'CAFETERIA', labelStyle)
+      .setOrigin(0.5)
+      .setDepth(500);
+    this.add
+      .text(3 * 32 + 16, 13 * 32 + 18, 'HOSTEL BUS', labelStyle)
+      .setOrigin(0.5)
+      .setDepth(500);
   }
 
   protected registerSceneInteractables(): void {

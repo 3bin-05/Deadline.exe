@@ -113,7 +113,8 @@ export function GameplayHud() {
           <span className="text-slate-300">
             {nextTask ? (
               <>
-                <strong className="text-amber-300">{nextTask.name}</strong> ({nextTask.currentProgress}
+                <strong className="text-amber-300">{nextTask.name}</strong> (
+                {nextTask.currentProgress}
                 %) • Due in <strong className="text-rose-300">{remText}</strong>
               </>
             ) : (

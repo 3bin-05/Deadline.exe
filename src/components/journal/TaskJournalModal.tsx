@@ -7,7 +7,10 @@ const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   locked: { label: 'LOCKED', cls: 'bg-slate-800 text-slate-400 border-slate-600' },
   available: { label: 'AVAILABLE', cls: 'bg-sky-950 text-sky-300 border-sky-500/60' },
   in_progress: { label: 'IN PROGRESS', cls: 'bg-amber-950 text-amber-300 border-amber-500/60' },
-  completed: { label: 'READY TO SUBMIT', cls: 'bg-emerald-950 text-emerald-300 border-emerald-400' },
+  completed: {
+    label: 'READY TO SUBMIT',
+    cls: 'bg-emerald-950 text-emerald-300 border-emerald-400',
+  },
   submitted: { label: 'SUBMITTED', cls: 'bg-emerald-900/70 text-emerald-200 border-emerald-400' },
   overdue: { label: 'OVERDUE', cls: 'bg-rose-950 text-rose-300 border-rose-500' },
   failed: { label: 'MISSED', cls: 'bg-rose-950 text-rose-400 border-rose-600' },
@@ -69,10 +72,7 @@ export function TaskJournalModal() {
               (task.category === 'exam' || task.currentProgress >= task.requiredProgress);
 
             return (
-              <div
-                key={task.id}
-                className="border border-slate-700 bg-slate-900/85 p-3 space-y-2"
-              >
+              <div key={task.id} className="border border-slate-700 bg-slate-900/85 p-3 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-slate-100">{task.name}</span>

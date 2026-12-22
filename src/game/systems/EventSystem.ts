@@ -63,10 +63,7 @@ export function getAllEvents(): ProceduralEventDefinition[] {
   return EVENTS;
 }
 
-export function isEventEligible(
-  evt: ProceduralEventDefinition,
-  ctx: EventTriggerContext
-): boolean {
+export function isEventEligible(evt: ProceduralEventDefinition, ctx: EventTriggerContext): boolean {
   if (evt.delayedOnly) return false;
   const { day } = deriveGameTime(ctx.totalMinutes);
   if (day < evt.minDay) return false;

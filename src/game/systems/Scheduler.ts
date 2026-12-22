@@ -19,12 +19,7 @@ export interface ScheduledPayload {
 export class GameScheduler {
   private queue = new MinHeapPriorityQueue<ScheduledPayload>();
 
-  schedule(
-    id: string,
-    executeAtMinutes: number,
-    payload: ScheduledPayload,
-    priority = 0
-  ): boolean {
+  schedule(id: string, executeAtMinutes: number, payload: ScheduledPayload, priority = 0): boolean {
     return this.queue.enqueue(id, executeAtMinutes, payload, priority);
   }
 

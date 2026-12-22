@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { executeActivitySimulation, previewActivity } from '../../src/game/systems/ActivitySystem';
-import {
-  applyResourceDelta,
-  INITIAL_RESOURCES,
-} from '../../src/game/systems/ResourceSystem';
+import { applyResourceDelta, INITIAL_RESOURCES } from '../../src/game/systems/ResourceSystem';
 import { CAMPAIGN_START_MINUTES, deriveGameTime } from '../../src/game/systems/TimeSystem';
 import { calculateActualProgress, calculateProductivity } from '../../src/simulation/productivity';
 

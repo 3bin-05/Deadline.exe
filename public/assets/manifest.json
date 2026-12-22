@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-22T07:17:16.181Z",
+  "generatedAt": "2026-12-22T07:34:31.175Z",
   "totalFiles": 32,
-  "totalBytes": 774870,
+  "totalBytes": 746267,
   "assets": {
     "audio/bedroom_ambience.wav": {
       "size": 176444
@@ -56,19 +56,19 @@
       "size": 740
     },
     "maps/bedroom.json": {
-      "size": 7605
+      "size": 3166
     },
     "maps/cafeteria.json": {
-      "size": 7610
+      "size": 3171
     },
     "maps/campus.json": {
-      "size": 16706
+      "size": 5859
     },
     "maps/classroom.json": {
-      "size": 7613
+      "size": 3174
     },
     "maps/library.json": {
-      "size": 7611
+      "size": 3172
     },
     "portraits/portrait_arjun.png": {
       "size": 315

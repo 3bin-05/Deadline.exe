@@ -101,7 +101,13 @@ export function executeActivitySimulation(
   cooldowns: Record<string, number>,
   bonusMultiplier = 1
 ): ActivityExecutionResult {
-  const preview = previewActivity(activityId, resources, currentMinutes, cooldowns, bonusMultiplier);
+  const preview = previewActivity(
+    activityId,
+    resources,
+    currentMinutes,
+    cooldowns,
+    bonusMultiplier
+  );
   if (!preview) {
     return {
       ok: false,

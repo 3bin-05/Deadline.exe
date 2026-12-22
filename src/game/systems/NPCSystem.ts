@@ -3,13 +3,7 @@ import type { ResourceDelta, SceneId } from '../../types/game';
 import { deriveGameTime } from './TimeSystem';
 
 export type NPCState =
-  | 'idle'
-  | 'walking'
-  | 'working'
-  | 'attending_class'
-  | 'talking'
-  | 'waiting'
-  | 'returning_home';
+  'idle' | 'walking' | 'working' | 'attending_class' | 'talking' | 'waiting' | 'returning_home';
 
 export interface NPCScheduleSlot {
   startHour: number;

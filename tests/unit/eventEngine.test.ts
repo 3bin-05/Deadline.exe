@@ -53,9 +53,9 @@ describe('Phase 5 procedural event engine', () => {
     ).toBe(true);
 
     expect(isEventEligible(drama, { ...baseCtx, focusModeEnabled: true })).toBe(false);
-    expect(
-      isEventEligible(drama, { ...baseCtx, eventCounts: { evt_social_rabbit_hole: 2 } })
-    ).toBe(false);
+    expect(isEventEligible(drama, { ...baseCtx, eventCounts: { evt_social_rabbit_hole: 2 } })).toBe(
+      false
+    );
   });
 
   it('performs weighted selection and executes branching follow-up chains deterministically', () => {

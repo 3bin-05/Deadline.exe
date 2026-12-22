@@ -54,7 +54,9 @@ export class PreloadScene extends Phaser.Scene {
 
     const barBg = this.add.rectangle(width / 2, height / 2, 320, 16, 0x1e293b);
     barBg.setStrokeStyle(2, 0x475569);
-    const barFill = this.add.rectangle(width / 2 - 156, height / 2, 0, 10, 0x38bdf8).setOrigin(0, 0.5);
+    const barFill = this.add
+      .rectangle(width / 2 - 156, height / 2, 0, 10, 0x38bdf8)
+      .setOrigin(0, 0.5);
 
     this.load.on('progress', (val: number) => {
       barFill.width = Math.round(312 * val);

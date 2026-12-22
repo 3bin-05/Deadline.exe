@@ -9,13 +9,7 @@ export type CampaignMode = 'three_day' | 'one_day_demo';
 export type GameScreen = 'menu' | 'playing' | 'paused' | 'ended';
 
 export type TaskStatus =
-  | 'locked'
-  | 'available'
-  | 'in_progress'
-  | 'completed'
-  | 'submitted'
-  | 'overdue'
-  | 'failed';
+  'locked' | 'available' | 'in_progress' | 'completed' | 'submitted' | 'overdue' | 'failed';
 
 export interface PlayerResources {
   energy: number;

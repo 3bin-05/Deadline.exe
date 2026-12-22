@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 
-export async function startNewGameFromMenu(page: Page, mode: '3-Day Story' | '1-Day Demo' = '3-Day Story') {
+export async function startNewGameFromMenu(
+  page: Page,
+  mode: '3-Day Story' | '1-Day Demo' = '3-Day Story'
+) {
   await page.goto('/');
   const canvas = page.locator('#phaser-container canvas');
   await expect(canvas).toBeVisible({ timeout: 15000 });

@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { startNewGameFromMenu } from './helpers';
 
-test('Phase 5 Smartphone alerts, Focus Mode, and Team delegation work cleanly', async ({ page }) => {
+test('Phase 5 Smartphone alerts, Focus Mode, and Team delegation work cleanly', async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (msg) => {
