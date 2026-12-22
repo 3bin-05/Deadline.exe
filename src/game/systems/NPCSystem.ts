@@ -165,6 +165,17 @@ export function buildNPCDialogue(
             responseText:
               'Focus on clean complexity analysis and working edge-case proofs. You are on track.',
           },
+          {
+            id: 'nair_project_feedback',
+            label: 'Request quick project architecture feedback (10m, Project +8, Focus +5)',
+            timeCost: 10,
+            deltas: { projectProgress: 8, focus: 5, stress: -3 },
+            relationshipDelta: 4,
+            cooldownKey: 'npc_nair_proj',
+            cooldownMinutes: 180,
+            responseText:
+              'Keep your simulation state decoupled from rendering—that will save you debugging hours.',
+          },
         ],
       };
 
@@ -184,6 +195,17 @@ export function buildNPCDialogue(
             cooldownKey: 'npc_rahul_banter',
             cooldownMinutes: 90,
             responseText: 'Haha, needed that laugh! Go crush that deadline now.',
+          },
+          {
+            id: 'rahul_rumors',
+            label: 'Ask about campus updates & canteen deals (5m, Stress -4, Focus +3)',
+            timeCost: 5,
+            deltas: { stress: -4, focus: 3 },
+            relationshipDelta: 3,
+            cooldownKey: 'npc_rahul_rumors',
+            cooldownMinutes: 120,
+            responseText:
+              'Chechi puts out hot pazham pori around noon, and Maya is usually in the Library!',
           },
         ],
       };
@@ -205,6 +227,17 @@ export function buildNPCDialogue(
             cooldownKey: 'npc_manager_treat',
             cooldownMinutes: 180,
             responseText: 'Here, beta. Stay hydrated and do not pull too many all-nighters!',
+          },
+          {
+            id: 'manager_menu_tip',
+            label: 'Ask for affordable nutrition tips (5m, Focus +4, Stress -3)',
+            timeCost: 5,
+            deltas: { focus: 4, stress: -3 },
+            relationshipDelta: 3,
+            cooldownKey: 'npc_manager_tip',
+            cooldownMinutes: 150,
+            responseText:
+              'Even if your wallet is empty, the water cooler and Marie biscuits are always free at the counter.',
           },
         ],
       };
