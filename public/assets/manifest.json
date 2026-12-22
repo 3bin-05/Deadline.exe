@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-22T07:06:11.341Z",
+  "totalFiles": 28,
+  "totalBytes": 735330,
+  "assets": {
+    "audio/bedroom_ambience.wav": {
+      "size": 176444
+    },
+    "audio/bell.wav": {
+      "size": 39734
+    },
+    "audio/campus_ambience.wav": {
+      "size": 176444
+    },
+    "audio/complete.wav": {
+      "size": 21212
+    },
+    "audio/footstep.wav": {
+      "size": 2690
+    },
+    "audio/interact.wav": {
+      "size": 4012
+    },
+    "audio/menu_bgm.wav": {
+      "size": 176444
+    },
+    "audio/notify.wav": {
+      "size": 9746
+    },
+    "audio/rain_ambience.wav": {
+      "size": 88244
+    },
+    "audio/transition.wav": {
+      "size": 7100
+    },
+    "audio/warning.wav": {
+      "size": 15478
+    },
+    "characters/npc_arjun.png": {
+      "size": 746
+    },
+    "characters/npc_manager.png": {
+      "size": 749
+    },
+    "characters/npc_maya.png": {
+      "size": 748
+    },
+    "characters/npc_nair.png": {
+      "size": 764
+    },
+    "characters/npc_rahul.png": {
+      "size": 743
+    },
+    "characters/player.png": {
+      "size": 740
+    },
+    "maps/bedroom.json": {
+      "size": 7605
+    },
+    "portraits/portrait_arjun.png": {
+      "size": 315
+    },
+    "portraits/portrait_manager.png": {
+      "size": 309
+    },
+    "portraits/portrait_maya.png": {
+      "size": 309
+    },
+    "portraits/portrait_nair.png": {
+      "size": 319
+    },
+    "portraits/portrait_player.png": {
+      "size": 307
+    },
+    "portraits/portrait_rahul.png": {
+      "size": 309
+    },
+    "tilesets/campus_tiles.png": {
+      "size": 1159
+    },
+    "tilesets/interior_tiles.png": {
+      "size": 2471
+    },
+    "ui/rain_drop.png": {
+      "size": 97
+    },
+    "ui/sparkle.png": {
+      "size": 92
+    }
+  }
+}

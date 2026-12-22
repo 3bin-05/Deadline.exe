@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode, useState } from 'react';
 import { GameContainer } from './GameContainer';
+import { TouchControls } from '../components/controls/TouchControls';
+import { useGameStore } from '../store/gameStore';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -39,12 +41,62 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   }
 }
 
+function PrototypePromptOverlay() {
+  const interactPrompt = useGameStore((s) => s.interactPrompt);
+  const statusBanner = useGameStore((s) => s.statusBanner);
+  const setStatusBanner = useGameStore((s) => s.setStatusBanner);
+  const touchEnabled = useGameStore((s) => s.touchControlsEnabled);
+  const setTouchEnabled = useGameStore((s) => s.setTouchControlsEnabled);
+
+  return (
+    <>
+      <div className="pointer-events-none fixed top-3 left-3 z-20 flex items-center gap-2">
+        <div className="pixel-panel px-3 py-1.5 text-xs text-slate-200 flex items-center gap-3">
+          <span className="text-amber-400 font-bold">BEDROOM</span>
+          <span className="text-slate-400">WASD/Arrows: Move • Shift: Sprint • E: Interact</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setTouchEnabled(!touchEnabled)}
+          className="pointer-events-auto pixel-btn px-2.5 py-1.5 bg-slate-800/90 text-[11px] text-slate-200 cursor-pointer"
+        >
+          {touchEnabled ? 'Touch: ON' : 'Touch: OFF'}
+        </button>
+      </div>
+
+      {statusBanner && (
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-30 pixel-panel px-4 py-2 text-xs text-sky-200 flex items-center gap-3">
+          <span>{statusBanner}</span>
+          <button
+            type="button"
+            onClick={() => setStatusBanner(null)}
+            className="text-amber-400 font-bold cursor-pointer"
+          >
+            [OK]
+          </button>
+        </div>
+      )}
+
+      {interactPrompt && (
+        <div className="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 pixel-panel px-4 py-2 text-xs flex items-center gap-2">
+          <span className="px-1.5 py-0.5 bg-amber-500 text-slate-950 font-bold">E</span>
+          <span className="font-bold text-amber-300">{interactPrompt.label}</span>
+          <span className="text-slate-300">— {interactPrompt.actionHint}</span>
+        </div>
+      )}
+
+      <TouchControls />
+    </>
+  );
+}
+
 export function App() {
   const [engineError, setEngineError] = useState<string | null>(null);
+  const currentScene = useGameStore((s) => s.currentScene);
 
   return (
     <AppErrorBoundary>
-      <main className="relative w-screen h-screen overflow-hidden bg-[#0e1118]">
+      <main data-scene={currentScene} className="relative w-screen h-screen overflow-hidden bg-[#0e1118]">
         {engineError ? (
           <div className="w-full h-full flex items-center justify-center p-6">
             <div className="pixel-panel max-w-md p-6 text-center space-y-4">
@@ -60,7 +112,10 @@ export function App() {
             </div>
           </div>
         ) : (
-          <GameContainer onInitError={setEngineError} />
+          <>
+            <GameContainer onInitError={setEngineError} />
+            <PrototypePromptOverlay />
+          </>
         )}
       </main>
     </AppErrorBoundary>
