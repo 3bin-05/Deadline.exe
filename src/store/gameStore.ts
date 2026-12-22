@@ -1,6 +1,12 @@
 import { create } from 'zustand';
+import { SeededRandom } from '../game/algorithms/seededRandom';
 import { gameBus } from '../game/bridge/eventBus';
 import { executeActivitySimulation } from '../game/systems/ActivitySystem';
+import {
+  evaluateRandomEventTrigger,
+  getEventById,
+  type ProceduralEventDefinition,
+} from '../game/systems/EventSystem';
 import {
   applyPassiveTimeDrain,
   applyResourceDelta,
@@ -16,6 +22,7 @@ import {
   type TaskDefinition,
 } from '../game/systems/TaskSystem';
 import { CAMPAIGN_START_MINUTES, deriveGameTime } from '../game/systems/TimeSystem';
+import { clamp } from '../simulation/productivity';
 import {
   computeCampaignScore,
   evaluateEnding,
@@ -44,10 +51,44 @@ export interface ActivityModalRequest {
   submittableTaskIds?: string[];
 }
 
+export interface PhoneNotification {
+  id: string;
+  sender: string;
+  text: string;
+  timestamp: number;
+  critical: boolean;
+}
+
 export interface CampaignSummary {
   score: ScoreBreakdown;
   ending: EndingResult;
   decisions: string[];
+}
+
+function createInitialNotifications(): PhoneNotification[] {
+  return [
+    {
+      id: 'notif_nair',
+      sender: 'Prof. Nair',
+      text: 'Reminder: Algorithms & Systems Assignment is due Day 2 at 06:00 PM. Morning lecture starts at 09:00 AM.',
+      timestamp: CAMPAIGN_START_MINUTES,
+      critical: true,
+    },
+    {
+      id: 'notif_arjun',
+      sender: 'Arjun',
+      text: 'Hey! Group project sprint needs steady commits before Day 3 06:00 PM. Ping me in Team tab if you want me to take a module.',
+      timestamp: CAMPAIGN_START_MINUTES,
+      critical: false,
+    },
+    {
+      id: 'notif_exam',
+      sender: 'Exam Cell',
+      text: 'End-Semester Theory Exam is scheduled Day 3, 10:00 AM – 01:00 PM in Classroom Hall.',
+      timestamp: CAMPAIGN_START_MINUTES,
+      critical: true,
+    },
+  ];
 }
 
 function buildInitialScheduler(mode: CampaignMode, tasks: TaskDefinition[]): GameScheduler {
@@ -80,6 +121,12 @@ function buildInitialScheduler(mode: CampaignMode, tasks: TaskDefinition[]): Gam
       10
     );
   } else {
+    scheduler.schedule(
+      'morning_intro_evt',
+      CAMPAIGN_START_MINUTES + 10,
+      { kind: 'DELAYED_EVENT', refId: 'evt_morning_intro', label: 'Morning Brief' },
+      1
+    );
     const classSlots = [
       { id: 'd1_am', start: 9 * 60, end: 10 * 60, label: 'Day 1 Morning Lecture' },
       { id: 'd1_pm', start: 14 * 60, end: 15 * 60, label: 'Day 1 Systems Lab' },
@@ -121,6 +168,8 @@ export interface GameStoreState {
   screen: GameScreen;
   campaignMode: CampaignMode;
   difficulty: DifficultyMode;
+  campaignSeed: number;
+  rngState: number;
   currentScene: SceneId;
   totalMinutes: number;
   minutesPerRealSecond: number;
@@ -130,6 +179,13 @@ export interface GameStoreState {
   activeLectureId: string | null;
   attendedLectureIds: string[];
   cooldowns: Record<string, number>;
+  eventCooldowns: Record<string, number>;
+  eventCounts: Record<string, number>;
+  eventHistory: Array<{ eventId: string; choiceId: string; timestamp: number }>;
+  lastEventTriggeredAt: number;
+  storyFlags: string[];
+  relationships: Record<string, number>;
+  phoneNotifications: PhoneNotification[];
   focusModeEnabled: boolean;
   wellBeingWeightedSum: number;
   wellBeingTrackedMinutes: number;
@@ -145,7 +201,9 @@ export interface GameStoreState {
   interactPrompt: InteractPromptData | null;
   statusBanner: string | null;
   activeActivityModal: ActivityModalRequest | null;
+  activeEvent: ProceduralEventDefinition | null;
   journalOpen: boolean;
+  phoneOpen: boolean;
   touchControlsEnabled: boolean;
 
   // Settings
@@ -162,15 +220,22 @@ export interface GameStoreState {
   openJournal: () => void;
   closeJournal: () => void;
   toggleJournal: () => void;
+  openPhone: () => void;
+  closePhone: () => void;
+  togglePhone: () => void;
   setTouchControlsEnabled: (enabled: boolean) => void;
   togglePause: () => void;
   setPaused: (paused: boolean) => void;
   advanceTime: (deltaMinutes: number, applyPassiveDrain?: boolean) => void;
   runActivity: (activityId: string, bonusMultiplier?: number) => { ok: boolean; summary: string };
   submitTaskById: (taskId: string) => { ok: boolean; reason?: string };
+  maybeTriggerRandomEvent: (baseChance?: number) => ProceduralEventDefinition | null;
+  triggerEventById: (eventId: string) => boolean;
+  resolveActiveEvent: (choiceId: string) => void;
+  delegateProjectWork: () => boolean;
   toggleFocusMode: () => void;
   finishCampaign: () => void;
-  resetCampaign: (mode?: CampaignMode, difficulty?: DifficultyMode) => void;
+  resetCampaign: (mode?: CampaignMode, difficulty?: DifficultyMode, seed?: number) => void;
 }
 
 const isCoarsePointer =
@@ -178,6 +243,8 @@ const isCoarsePointer =
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(pointer: coarse)').matches;
 
+const DEFAULT_SEED = 20261222;
+const initialRng = new SeededRandom(DEFAULT_SEED);
 const initialTasks = createInitialTasks('three_day');
 const initialScheduler = buildInitialScheduler('three_day', initialTasks);
 
@@ -192,12 +259,16 @@ function processScheduledQueue(
   nextResources: PlayerResources;
   nextActiveLectureId: string | null;
   banner: string | null;
+  delayedEventIds: string[];
+  notifications: PhoneNotification[];
   shouldEndCampaign: boolean;
 } {
   let nextTasks = tasks;
   let nextResources = resources;
   let nextActiveLectureId = activeLectureId;
   let banner: string | null = null;
+  const delayedEventIds: string[] = [];
+  const notifications: PhoneNotification[] = [];
   let shouldEndCampaign = false;
 
   const due = scheduler.drainDue(upToMinutes);
@@ -207,18 +278,41 @@ function processScheduledQueue(
       nextActiveLectureId = p.refId;
       nextResources = { ...nextResources, classesScheduled: nextResources.classesScheduled + 1 };
       banner = `Class started: ${p.label} (Go to Classroom!)`;
+      notifications.push({
+        id: `n_${item.id}_${upToMinutes}`,
+        sender: 'Timetable',
+        text: `${p.label} is starting now in Classroom Hall.`,
+        timestamp: item.executeAt,
+        critical: false,
+      });
     } else if (p.kind === 'CLASS_END') {
       if (nextActiveLectureId === p.refId) {
         nextActiveLectureId = null;
       }
     } else if (p.kind === 'EXAM_WINDOW_START') {
       banner = 'Final Exam is now open in the Classroom (10:00 AM - 01:00 PM)!';
+      notifications.push({
+        id: `n_exam_${upToMinutes}`,
+        sender: 'Exam Cell',
+        text: 'Final Examination hall is open! Head to Classroom Hall.',
+        timestamp: item.executeAt,
+        critical: true,
+      });
+    } else if (p.kind === 'DELAYED_EVENT') {
+      delayedEventIds.push(p.refId);
     } else if (p.kind === 'TASK_DEADLINE') {
       const res = resolveOverdueTask(nextTasks, p.refId);
       nextTasks = res.nextTasks;
       if (res.becameOverdue) {
         nextResources = applyResourceDelta(nextResources, { stress: 12 }).next;
         banner = `DEADLINE MISSED: ${p.label} is now overdue!`;
+        notifications.push({
+          id: `n_due_${p.refId}_${upToMinutes}`,
+          sender: 'Academic Portal',
+          text: `DEADLINE PASSED: ${p.label} is now marked overdue!`,
+          timestamp: item.executeAt,
+          critical: true,
+        });
         gameBus.emit('DEADLINE_REACHED', { taskId: p.refId, outcome: 'overdue' });
       }
     } else if (p.kind === 'CAMPAIGN_END') {
@@ -231,6 +325,8 @@ function processScheduledQueue(
     nextResources,
     nextActiveLectureId,
     banner,
+    delayedEventIds,
+    notifications,
     shouldEndCampaign,
   };
 }
@@ -239,6 +335,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   screen: 'playing',
   campaignMode: 'three_day',
   difficulty: 'balanced',
+  campaignSeed: DEFAULT_SEED,
+  rngState: initialRng.getState(),
   currentScene: 'bedroom',
   totalMinutes: CAMPAIGN_START_MINUTES,
   minutesPerRealSecond: 1,
@@ -248,6 +346,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   activeLectureId: null,
   attendedLectureIds: [],
   cooldowns: {},
+  eventCooldowns: {},
+  eventCounts: {},
+  eventHistory: [],
+  lastEventTriggeredAt: CAMPAIGN_START_MINUTES - 30,
+  storyFlags: [],
+  relationships: { arjun: 60, maya: 55, rahul: 60, nair: 50, manager: 55 },
+  phoneNotifications: createInitialNotifications(),
   focusModeEnabled: false,
   wellBeingWeightedSum: computeWellBeingScore(INITIAL_RESOURCES),
   wellBeingTrackedMinutes: 1,
@@ -262,7 +367,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   interactPrompt: null,
   statusBanner: null,
   activeActivityModal: null,
+  activeEvent: null,
   journalOpen: false,
+  phoneOpen: false,
   touchControlsEnabled: isCoarsePointer,
 
   accessibility: {
@@ -287,33 +394,64 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       activeActivityModal: req,
       journalOpen: false,
+      phoneOpen: false,
       inputBlocked: true,
     }),
 
-  closeActivityModal: () =>
+  closeActivityModal: () => {
+    const s = get();
     set({
       activeActivityModal: null,
-      inputBlocked: get().screen !== 'playing' || get().journalOpen,
-    }),
+      inputBlocked: s.screen !== 'playing' || s.journalOpen || s.phoneOpen || Boolean(s.activeEvent),
+    });
+  },
 
   openJournal: () =>
     set({
       journalOpen: true,
       activeActivityModal: null,
+      phoneOpen: false,
       inputBlocked: true,
     }),
 
-  closeJournal: () =>
+  closeJournal: () => {
+    const s = get();
     set({
       journalOpen: false,
-      inputBlocked: get().screen !== 'playing' || Boolean(get().activeActivityModal),
-    }),
+      inputBlocked:
+        s.screen !== 'playing' || Boolean(s.activeActivityModal) || s.phoneOpen || Boolean(s.activeEvent),
+    });
+  },
 
   toggleJournal: () => {
     const s = get();
-    if (s.screen !== 'playing') return;
+    if (s.screen !== 'playing' || s.activeEvent) return;
     if (s.journalOpen) s.closeJournal();
     else s.openJournal();
+  },
+
+  openPhone: () =>
+    set({
+      phoneOpen: true,
+      activeActivityModal: null,
+      journalOpen: false,
+      inputBlocked: true,
+    }),
+
+  closePhone: () => {
+    const s = get();
+    set({
+      phoneOpen: false,
+      inputBlocked:
+        s.screen !== 'playing' || Boolean(s.activeActivityModal) || s.journalOpen || Boolean(s.activeEvent),
+    });
+  },
+
+  togglePhone: () => {
+    const s = get();
+    if (s.screen !== 'playing' || s.activeEvent) return;
+    if (s.phoneOpen) s.closePhone();
+    else s.openPhone();
   },
 
   setTouchControlsEnabled: (touchControlsEnabled) => set({ touchControlsEnabled }),
@@ -330,7 +468,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   setPaused: (paused) => {
     set((s) => ({
       screen: paused ? 'paused' : 'playing',
-      inputBlocked: paused || Boolean(s.activeActivityModal) || s.journalOpen,
+      inputBlocked:
+        paused ||
+        Boolean(s.activeActivityModal) ||
+        s.journalOpen ||
+        s.phoneOpen ||
+        Boolean(s.activeEvent),
     }));
     gameBus.emit('GAME_PAUSED', { paused });
   },
@@ -362,6 +505,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       tasks: scheduled.nextTasks,
       activeLectureId: scheduled.nextActiveLectureId,
       statusBanner: scheduled.banner ?? prev.statusBanner,
+      phoneNotifications:
+        scheduled.notifications.length > 0
+          ? [...scheduled.notifications, ...prev.phoneNotifications].slice(0, 30)
+          : prev.phoneNotifications,
       wellBeingWeightedSum: prev.wellBeingWeightedSum + currentWB * deltaMinutes,
       wellBeingTrackedMinutes: prev.wellBeingTrackedMinutes + deltaMinutes,
     });
@@ -376,6 +523,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
     if (scheduled.shouldEndCampaign) {
       get().finishCampaign();
+      return;
+    }
+    if (scheduled.delayedEventIds.length > 0 && !get().activeEvent) {
+      get().triggerEventById(scheduled.delayedEventIds[0]!);
     }
   },
 
@@ -440,6 +591,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       activeActivityModal: null,
       inputBlocked: false,
       statusBanner: summary,
+      phoneNotifications:
+        scheduled.notifications.length > 0
+          ? [...scheduled.notifications, ...state.phoneNotifications].slice(0, 30)
+          : state.phoneNotifications,
       wellBeingWeightedSum: state.wellBeingWeightedSum + wb * result.minutesAdvanced,
       wellBeingTrackedMinutes: state.wellBeingTrackedMinutes + result.minutesAdvanced,
     });
@@ -456,6 +611,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     if (scheduled.shouldEndCampaign) {
       get().finishCampaign();
+      return { ok: true, summary };
+    }
+
+    if (scheduled.delayedEventIds.length > 0) {
+      get().triggerEventById(scheduled.delayedEventIds[0]!);
+    } else if (activityId !== 'sleep_full') {
+      get().maybeTriggerRandomEvent(0.38);
     }
 
     return { ok: true, summary };
@@ -484,13 +646,207 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     gameBus.emit('TASK_SUBMITTED', { taskId });
 
-    // In 1-day demo mode, if all 3 tasks are submitted, allow concluding cleanly or keeping playing
     const allSubmitted = res.nextTasks.every((t) => t.status === 'submitted');
     if (state.campaignMode === 'one_day_demo' && allSubmitted) {
       get().finishCampaign();
     }
 
     return { ok: true };
+  },
+
+  maybeTriggerRandomEvent: (baseChance = 0.36) => {
+    const state = get();
+    if (state.screen !== 'playing' || state.activeEvent || state.campaignMode === 'one_day_demo') {
+      return null;
+    }
+
+    const rng = new SeededRandom(state.campaignSeed);
+    rng.setState(state.rngState);
+
+    const chosen = evaluateRandomEventTrigger(
+      {
+        totalMinutes: state.totalMinutes,
+        location: state.currentScene,
+        resources: state.resources,
+        storyFlags: state.storyFlags,
+        eventCooldowns: state.eventCooldowns,
+        eventCounts: state.eventCounts,
+        lastEventTriggeredAt: state.lastEventTriggeredAt,
+        focusModeEnabled: state.focusModeEnabled,
+        difficulty: state.difficulty,
+      },
+      rng,
+      baseChance
+    );
+
+    set({ rngState: rng.getState() });
+
+    if (!chosen) return null;
+    get().triggerEventById(chosen.id);
+    return chosen;
+  },
+
+  triggerEventById: (eventId) => {
+    const state = get();
+    if (state.activeEvent || state.screen !== 'playing') return false;
+    const evt = getEventById(eventId);
+    if (!evt) return false;
+
+    const nextCounts = { ...state.eventCounts, [eventId]: (state.eventCounts[eventId] ?? 0) + 1 };
+    const nextCooldowns = {
+      ...state.eventCooldowns,
+      [eventId]: state.totalMinutes + evt.cooldownMinutes,
+    };
+
+    set({
+      activeEvent: evt,
+      inputBlocked: true,
+      activeActivityModal: null,
+      journalOpen: false,
+      phoneOpen: false,
+      eventCounts: nextCounts,
+      eventCooldowns: nextCooldowns,
+      lastEventTriggeredAt: state.totalMinutes,
+    });
+    gameBus.emit('EVENT_TRIGGERED', { eventId });
+    return true;
+  },
+
+  resolveActiveEvent: (choiceId) => {
+    const state = get();
+    const evt = state.activeEvent;
+    if (!evt) return;
+
+    const choice = evt.choices.find((c) => c.id === choiceId) ?? evt.choices[0];
+    if (!choice) return;
+
+    const afterDelta = applyResourceDelta(state.resources, choice.deltas);
+    let nextResources = afterDelta.next;
+
+    let nextFlags = [...state.storyFlags];
+    if (choice.setFlags) {
+      for (const f of choice.setFlags) {
+        if (!nextFlags.includes(f)) nextFlags.push(f);
+      }
+    }
+    if (choice.clearFlags) {
+      nextFlags = nextFlags.filter((f) => !choice.clearFlags!.includes(f));
+    }
+
+    const nextRelationships = { ...state.relationships };
+    if (choice.relationshipDelta) {
+      const cur = nextRelationships[choice.relationshipDelta.npcId] ?? 50;
+      nextRelationships[choice.relationshipDelta.npcId] = clamp(
+        cur + choice.relationshipDelta.delta,
+        0,
+        100
+      );
+    }
+
+    if (choice.scheduleFollowUp) {
+      const fireAt = state.totalMinutes + choice.scheduleFollowUp.delayMinutes;
+      state.scheduler.schedule(
+        `follow_${choice.scheduleFollowUp.eventId}_${fireAt}`,
+        fireAt,
+        {
+          kind: 'DELAYED_EVENT',
+          refId: choice.scheduleFollowUp.eventId,
+          label: choice.scheduleFollowUp.eventId,
+        },
+        2
+      );
+    }
+
+    const nextMinutes = state.totalMinutes + choice.timeCost;
+    if (choice.timeCost > 0) {
+      nextResources = applyPassiveTimeDrain(nextResources, choice.timeCost, false);
+    }
+
+    const syncedTasks = syncTasksWithResources(state.tasks, nextResources);
+    const scheduled = processScheduledQueue(
+      state.scheduler,
+      nextMinutes,
+      syncedTasks,
+      nextResources,
+      state.activeLectureId
+    );
+
+    const plannedBonus = choice.setFlags?.some((f) => f.startsWith('planned_')) ? 1 : 0;
+    const delegatedBonus = choice.setFlags?.some((f) => f.startsWith('delegated_')) ? 1 : 0;
+    const nextDecisions = choice.decisionNote
+      ? [...state.decisions, choice.decisionNote]
+      : state.decisions;
+
+    const wb = computeWellBeingScore(scheduled.nextResources);
+
+    set({
+      activeEvent: null,
+      inputBlocked: false,
+      totalMinutes: nextMinutes,
+      resources: scheduled.nextResources,
+      tasks: scheduled.nextTasks,
+      activeLectureId: scheduled.nextActiveLectureId,
+      storyFlags: nextFlags,
+      relationships: nextRelationships,
+      delegatedCount: state.delegatedCount + delegatedBonus,
+      plannedAheadFlags: state.plannedAheadFlags + plannedBonus,
+      decisions: nextDecisions,
+      eventHistory: [
+        ...state.eventHistory.slice(-49),
+        { eventId: evt.id, choiceId: choice.id, timestamp: nextMinutes },
+      ],
+      statusBanner: scheduled.banner ?? `${evt.title}: ${choice.label}`,
+      phoneNotifications: [
+        {
+          id: `n_evt_${evt.id}_${nextMinutes}`,
+          sender: evt.speakerId ? evt.speakerId.toUpperCase() : 'Campus Feed',
+          text: `${evt.title} — ${choice.label}`,
+          timestamp: nextMinutes,
+          critical: evt.severity === 'critical',
+        },
+        ...state.phoneNotifications,
+      ].slice(0, 30),
+      wellBeingWeightedSum: state.wellBeingWeightedSum + wb * Math.max(1, choice.timeCost),
+      wellBeingTrackedMinutes: state.wellBeingTrackedMinutes + Math.max(1, choice.timeCost),
+    });
+
+    gameBus.emit('EVENT_RESOLVED', { eventId: evt.id, choiceId: choice.id });
+    if (scheduled.shouldEndCampaign) {
+      get().finishCampaign();
+    }
+  },
+
+  delegateProjectWork: () => {
+    const state = get();
+    const readyAt = state.cooldowns.delegate_arjun ?? 0;
+    if (state.totalMinutes < readyAt) {
+      set({ statusBanner: `Arjun is busy for another ${readyAt - state.totalMinutes}m.` });
+      return false;
+    }
+
+    const nextResources = applyResourceDelta(state.resources, { energy: -3, stress: -8 }).next;
+    const arjunRapport = state.relationships.arjun ?? 60;
+    const gain = arjunRapport >= 50 ? 18 : 10;
+
+    state.scheduler.schedule(
+      `arjun_help_${state.totalMinutes}`,
+      state.totalMinutes + 90,
+      { kind: 'DELAYED_EVENT', refId: 'evt_teammate_module_done', label: 'Arjun Module' },
+      2
+    );
+
+    const nextMinutes = state.totalMinutes + 15;
+    set({
+      totalMinutes: nextMinutes,
+      resources: nextResources,
+      delegatedCount: state.delegatedCount + 1,
+      cooldowns: { ...state.cooldowns, delegate_arjun: nextMinutes + 240 },
+      decisions: [...state.decisions, `Coordinated project module with Arjun (+${gain}% incoming).`],
+      phoneOpen: false,
+      inputBlocked: false,
+      statusBanner: 'Coordinated with Arjun (15m). He will push a module update in 90m!',
+    });
+    return true;
   },
 
   toggleFocusMode: () => set((s) => ({ focusModeEnabled: !s.focusModeEnabled })),
@@ -516,7 +872,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       screen: 'ended',
       inputBlocked: true,
       activeActivityModal: null,
+      activeEvent: null,
       journalOpen: false,
+      phoneOpen: false,
       bestScore,
       unlockedEndings,
       campaignSummary: {
@@ -528,13 +886,16 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     gameBus.emit('GAME_FINISHED', { endingId: ending.id });
   },
 
-  resetCampaign: (mode = 'three_day', difficulty = 'balanced') => {
+  resetCampaign: (mode = 'three_day', difficulty = 'balanced', seed = DEFAULT_SEED) => {
+    const rng = new SeededRandom(seed);
     const tasks = createInitialTasks(mode);
     const scheduler = buildInitialScheduler(mode, tasks);
     set({
       screen: 'playing',
       campaignMode: mode,
       difficulty,
+      campaignSeed: seed,
+      rngState: rng.getState(),
       currentScene: 'bedroom',
       totalMinutes: CAMPAIGN_START_MINUTES,
       resources: { ...INITIAL_RESOURCES },
@@ -543,6 +904,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       activeLectureId: null,
       attendedLectureIds: [],
       cooldowns: {},
+      eventCooldowns: {},
+      eventCounts: {},
+      eventHistory: [],
+      lastEventTriggeredAt: CAMPAIGN_START_MINUTES - 30,
+      storyFlags: [],
+      relationships: { arjun: 60, maya: 55, rahul: 60, nair: 50, manager: 55 },
+      phoneNotifications: createInitialNotifications(),
       focusModeEnabled: false,
       wellBeingWeightedSum: computeWellBeingScore(INITIAL_RESOURCES),
       wellBeingTrackedMinutes: 1,
@@ -554,7 +922,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       interactPrompt: null,
       statusBanner: mode === 'one_day_demo' ? '1-Day Demo Mode started!' : '3-Day Campaign started!',
       activeActivityModal: null,
+      activeEvent: null,
       journalOpen: false,
+      phoneOpen: false,
     });
     gameBus.emit('CAMPAIGN_RESET', { mode });
   },

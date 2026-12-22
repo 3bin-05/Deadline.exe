@@ -8,6 +8,7 @@ import {
   IndianRupee,
   MapPin,
   Pause,
+  Smartphone,
   Utensils,
 } from 'lucide-react';
 import { getNextUpcomingTask } from '../../game/systems/TaskSystem';
@@ -65,6 +66,7 @@ export function GameplayHud() {
   const setTouchEnabled = useGameStore((s) => s.setTouchControlsEnabled);
   const togglePause = useGameStore((s) => s.togglePause);
   const toggleJournal = useGameStore((s) => s.toggleJournal);
+  const togglePhone = useGameStore((s) => s.togglePhone);
 
   if (screen === 'menu' || screen === 'ended') return null;
 
@@ -172,6 +174,15 @@ export function GameplayHud() {
 
       {/* Right: Quick Controls */}
       <div className="pointer-events-auto flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={togglePhone}
+          className="pixel-btn px-2.5 py-1.5 bg-slate-800/95 text-xs text-sky-300 flex items-center gap-1 cursor-pointer"
+          aria-label="Open Phone"
+        >
+          <Smartphone className="w-3.5 h-3.5" />
+          <span className="hidden md:inline">Phone (F)</span>
+        </button>
         <button
           type="button"
           onClick={toggleJournal}

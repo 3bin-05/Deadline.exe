@@ -1,0 +1,693 @@
+[
+  {
+    "id": "evt_morning_intro",
+    "title": "07:00 AM — Notifications Flood",
+    "description": "Your phone buzzes awake. Prof. Nair posted an urgent reminder about the Algorithms Assignment, Arjun pinged about the Group Project sprint, and the End-Sem Exam is right around the corner. First lecture starts at 09:00 AM.",
+    "category": "academic",
+    "speakerId": "arjun",
+    "minDay": 1,
+    "maxDay": 1,
+    "validLocations": ["bedroom"],
+    "baseWeight": 0,
+    "cooldownMinutes": 9999,
+    "maxOccurrences": 1,
+    "severity": "info",
+    "delayedOnly": true,
+    "choices": [
+      {
+        "id": "plan_day",
+        "label": "Map out priorities first (10m, Focus +8)",
+        "timeCost": 10,
+        "deltas": { "focus": 8, "stress": -4 },
+        "setFlags": ["planned_day_1"],
+        "decisionNote": "Planned Day 1 priorities before rushing out."
+      },
+      {
+        "id": "jump_in",
+        "label": "Check deadlines on the move (0m)",
+        "timeCost": 0,
+        "deltas": {},
+        "decisionNote": "Dove straight into Day 1 without a structured plan."
+      }
+    ]
+  },
+  {
+    "id": "evt_surprise_test",
+    "title": "Surprise Pop Quiz!",
+    "description": "Word spreads near the classroom: Prof. Nair is running an unscheduled 20-mark pop quiz during the next session.",
+    "category": "academic",
+    "speakerId": "nair",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["campus", "classroom", "bedroom"],
+    "baseWeight": 12,
+    "cooldownMinutes": 480,
+    "maxOccurrences": 1,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "cram_quiz",
+        "label": "Revise flashcards quickly (30m, Energy -10, Prep +12)",
+        "timeCost": 30,
+        "deltas": { "energy": -10, "focus": -6, "stress": 4, "academicPrep": 12 },
+        "decisionNote": "Revised quickly for the surprise quiz."
+      },
+      {
+        "id": "wing_it",
+        "label": "Rely on existing notes (0m, Stress +6, Prep +4)",
+        "timeCost": 0,
+        "deltas": { "stress": 6, "academicPrep": 4 },
+        "decisionNote": "Took the surprise quiz on existing prep."
+      },
+      {
+        "id": "skip_for_project",
+        "label": "Skip prep and protect project time (0m, Focus +4)",
+        "timeCost": 0,
+        "deltas": { "focus": 4, "stress": 5 },
+        "decisionNote": "Prioritized project over surprise quiz prep."
+      }
+    ]
+  },
+  {
+    "id": "evt_notes_shared",
+    "title": "Maya Shares Annotated Notes",
+    "description": "Maya waves you over with color-coded unit summaries she organized after yesterday's class.",
+    "category": "positive",
+    "speakerId": "maya",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["campus", "library", "classroom"],
+    "baseWeight": 14,
+    "cooldownMinutes": 360,
+    "maxOccurrences": 2,
+    "severity": "positive",
+    "choices": [
+      {
+        "id": "review_together",
+        "label": "Discuss key topics with Maya (15m, Prep +15, Stress -5)",
+        "timeCost": 15,
+        "deltas": { "academicPrep": 15, "stress": -5, "energy": -3 },
+        "relationshipDelta": { "npcId": "maya", "delta": 10 },
+        "decisionNote": "Reviewed Maya's shared notes."
+      },
+      {
+        "id": "save_for_later",
+        "label": "Snap photos to read later (0m, Prep +8)",
+        "timeCost": 0,
+        "deltas": { "academicPrep": 8 }
+      }
+    ]
+  },
+  {
+    "id": "evt_assignment_clarification",
+    "title": "Rubric Clarification Posted",
+    "description": "Prof. Nair simplifies section 3 of the assignment rubric, removing an entire boilerplate proof.",
+    "category": "academic",
+    "speakerId": "nair",
+    "minDay": 1,
+    "maxDay": 2,
+    "validLocations": ["bedroom", "campus", "classroom", "library"],
+    "baseWeight": 11,
+    "cooldownMinutes": 480,
+    "maxOccurrences": 1,
+    "severity": "positive",
+    "choices": [
+      {
+        "id": "apply_shortcut",
+        "label": "Update your outline immediately (10m, Assignment +14)",
+        "timeCost": 10,
+        "deltas": { "assignmentProgress": 14, "stress": -6 },
+        "decisionNote": "Applied simplified assignment rubric."
+      }
+    ]
+  },
+  {
+    "id": "evt_extra_lab",
+    "title": "Unexpected Lab Verification",
+    "description": "The lab assistant asks everyone to demo their intermediate test cases before leaving campus.",
+    "category": "academic",
+    "speakerId": "nair",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["campus", "classroom"],
+    "baseWeight": 9,
+    "cooldownMinutes": 480,
+    "maxOccurrences": 1,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "complete_demo",
+        "label": "Stay and run verification (30m, Energy -8, Assign +10)",
+        "timeCost": 30,
+        "deltas": { "energy": -8, "stress": 5, "assignmentProgress": 10 },
+        "decisionNote": "Completed unexpected lab verification."
+      },
+      {
+        "id": "reschedule_slot",
+        "label": "Request tomorrow's slot (0m, Stress +8)",
+        "timeCost": 0,
+        "deltas": { "stress": 8 },
+        "decisionNote": "Deferred lab verification to keep schedule clear."
+      }
+    ]
+  },
+  {
+    "id": "evt_exam_syllabus_hint",
+    "title": "Noticeboard Exam Blueprint",
+    "description": "A printed question-weightage blueprint is pinned to the department noticeboard.",
+    "category": "positive",
+    "speakerId": "maya",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["campus", "library"],
+    "baseWeight": 11,
+    "cooldownMinutes": 600,
+    "maxOccurrences": 1,
+    "severity": "positive",
+    "choices": [
+      {
+        "id": "copy_blueprint",
+        "label": "Copy high-weight topics (10m, Focus +10, Prep +10)",
+        "timeCost": 10,
+        "deltas": { "focus": 10, "academicPrep": 10 },
+        "setFlags": ["planned_exam_blueprint"],
+        "decisionNote": "Focused revision using exam blueprint."
+      }
+    ]
+  },
+  {
+    "id": "evt_class_cancelled",
+    "title": "Lecture Slot Cancelled",
+    "description": "Faculty board meeting runs late! You suddenly have an unexpected free hour on campus.",
+    "category": "positive",
+    "speakerId": "nair",
+    "minDay": 1,
+    "maxDay": 2,
+    "validLocations": ["campus", "classroom", "cafeteria"],
+    "baseWeight": 10,
+    "cooldownMinutes": 600,
+    "maxOccurrences": 1,
+    "severity": "positive",
+    "choices": [
+      {
+        "id": "catch_up_work",
+        "label": "Use gap for Assignment (25m, Assign +14)",
+        "timeCost": 25,
+        "deltas": { "energy": -6, "assignmentProgress": 14 },
+        "decisionNote": "Turned cancelled lecture into assignment progress."
+      },
+      {
+        "id": "breathe_easy",
+        "label": "Relax & recharge (15m, Energy +10, Stress -10)",
+        "timeCost": 15,
+        "deltas": { "energy": 10, "stress": -10 }
+      }
+    ]
+  },
+  {
+    "id": "evt_critical_bug",
+    "title": "Critical Project Crash!",
+    "description": "Your project build crashes right after merging the latest API handler. Tests are failing.",
+    "category": "project",
+    "speakerId": "arjun",
+    "minDay": 1,
+    "maxDay": 3,
+    "minProjectProgress": 25,
+    "validLocations": ["bedroom", "library", "campus"],
+    "baseWeight": 15,
+    "cooldownMinutes": 420,
+    "maxOccurrences": 1,
+    "severity": "critical",
+    "choices": [
+      {
+        "id": "debug_now",
+        "label": "Debug immediately (45m, Energy -12, Stress +6, Project +8)",
+        "timeCost": 45,
+        "deltas": { "energy": -12, "focus": -8, "stress": 6, "projectProgress": 8 },
+        "decisionNote": "Debugged critical project crash on the spot."
+      },
+      {
+        "id": "ask_arjun",
+        "label": "Ping Arjun to trace it (15m, schedules delayed fix)",
+        "timeCost": 15,
+        "deltas": { "stress": 2 },
+        "scheduleFollowUp": { "eventId": "evt_arjun_fix", "delayMinutes": 75 },
+        "setFlags": ["delegated_bug_fix"],
+        "relationshipDelta": { "npcId": "arjun", "delta": 5 },
+        "decisionNote": "Delegated bug investigation to Arjun."
+      },
+      {
+        "id": "ignore_bug",
+        "label": "Patch around it & move on (0m, Project -5, risky)",
+        "timeCost": 0,
+        "deltas": { "projectProgress": -5, "stress": -3 },
+        "setFlags": ["ignored_project_bug"],
+        "scheduleFollowUp": { "eventId": "evt_deploy_fail", "delayMinutes": 180 },
+        "decisionNote": "Ignored critical bug to save immediate time."
+      }
+    ]
+  },
+  {
+    "id": "evt_arjun_fix",
+    "title": "Arjun Pushed the Hotfix!",
+    "description": "Arjun traced the null pointer in the state serializer and pushed a clean fix plus unit tests.",
+    "category": "positive",
+    "speakerId": "arjun",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["bedroom", "campus", "classroom", "library", "cafeteria"],
+    "baseWeight": 0,
+    "cooldownMinutes": 9999,
+    "maxOccurrences": 1,
+    "severity": "positive",
+    "delayedOnly": true,
+    "choices": [
+      {
+        "id": "merge_fix",
+        "label": "Merge Arjun's PR (Project +18, Stress -8)",
+        "timeCost": 5,
+        "deltas": { "projectProgress": 18, "stress": -8 }
+      }
+    ]
+  },
+  {
+    "id": "evt_deploy_fail",
+    "title": "Deployment Regression!",
+    "description": "That bug you bypassed earlier just broke the staging build right before integration!",
+    "category": "project",
+    "speakerId": "arjun",
+    "minDay": 1,
+    "maxDay": 3,
+    "requiredFlags": ["ignored_project_bug"],
+    "validLocations": ["bedroom", "campus", "classroom", "library", "cafeteria"],
+    "baseWeight": 0,
+    "cooldownMinutes": 9999,
+    "maxOccurrences": 1,
+    "severity": "critical",
+    "delayedOnly": true,
+    "choices": [
+      {
+        "id": "emergency_rollback",
+        "label": "Emergency rollback & repair (45m, Project -10, Stress +14)",
+        "timeCost": 45,
+        "deltas": { "energy": -12, "stress": 14, "projectProgress": -10 },
+        "clearFlags": ["ignored_project_bug"],
+        "decisionNote": "Paid technical debt on ignored project bug."
+      }
+    ]
+  },
+  {
+    "id": "evt_teammate_unavailable",
+    "title": "Arjun Stuck in Hardware Lab",
+    "description": "Arjun messages that his electronics practical overran, leaving the UI polish on you today.",
+    "category": "project",
+    "speakerId": "arjun",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["bedroom", "campus", "library"],
+    "baseWeight": 10,
+    "cooldownMinutes": 480,
+    "maxOccurrences": 1,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "cover_module",
+        "label": "Step up and cover his checklist (30m, Energy -10, Project +12)",
+        "timeCost": 30,
+        "deltas": { "energy": -10, "stress": 6, "projectProgress": 12 },
+        "relationshipDelta": { "npcId": "arjun", "delta": 10 }
+      },
+      {
+        "id": "trim_scope",
+        "label": "Cut non-essential polish (0m, Stress -2)",
+        "timeCost": 0,
+        "deltas": { "stress": -2 }
+      }
+    ]
+  },
+  {
+    "id": "evt_feature_creep",
+    "title": "Mentor Suggests Extra Feature",
+    "description": "A project reviewer suggests adding live analytics charts on top of your core spec.",
+    "category": "project",
+    "speakerId": "arjun",
+    "minDay": 1,
+    "maxDay": 2,
+    "validLocations": ["bedroom", "library", "campus"],
+    "baseWeight": 10,
+    "cooldownMinutes": 600,
+    "maxOccurrences": 1,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "accept_feature",
+        "label": "Accept extra scope (30m, Energy -10, Project +15, Stress +10)",
+        "timeCost": 30,
+        "deltas": { "energy": -10, "stress": 10, "projectProgress": 15 },
+        "setFlags": ["accepted_feature_creep"],
+        "decisionNote": "Accepted bonus analytics scope."
+      },
+      {
+        "id": "politely_defer",
+        "label": "Keep MVP scope tight (0m, Focus +6, Stress -4)",
+        "timeCost": 0,
+        "deltas": { "focus": 6, "stress": -4 },
+        "setFlags": ["planned_scope_discipline"],
+        "decisionNote": "Protected project deadline by avoiding scope creep."
+      }
+    ]
+  },
+  {
+    "id": "evt_wifi_outage",
+    "title": "Hostel Wi-Fi Drops",
+    "description": "Heavy winds knocked out the router. Package installs and cloud docs are unreachable.",
+    "category": "project",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["bedroom"],
+    "baseWeight": 9,
+    "cooldownMinutes": 480,
+    "maxOccurrences": 1,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "use_mobile_hotspot",
+        "label": "Top up mobile data pack (₹45, Focus +5)",
+        "timeCost": 5,
+        "minMoney": 45,
+        "deltas": { "money": -45, "focus": 5 }
+      },
+      {
+        "id": "switch_offline_study",
+        "label": "Switch to offline textbook notes (20m, Prep +10)",
+        "timeCost": 20,
+        "deltas": { "energy": -4, "academicPrep": 10, "stress": 3 }
+      }
+    ]
+  },
+  {
+    "id": "evt_teammate_module_done",
+    "title": "Arjun Finishes Auth Module",
+    "description": "Arjun drops a cheerful voice note: the authentication and validation layer passed all checks!",
+    "category": "positive",
+    "speakerId": "arjun",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["bedroom", "campus", "library", "cafeteria"],
+    "baseWeight": 12,
+    "cooldownMinutes": 420,
+    "maxOccurrences": 1,
+    "severity": "positive",
+    "choices": [
+      {
+        "id": "celebrate_progress",
+        "label": "Review & pull changes (10m, Project +18, Stress -8)",
+        "timeCost": 10,
+        "deltas": { "projectProgress": 18, "stress": -8 }
+      }
+    ]
+  },
+  {
+    "id": "evt_monsoon_downpour",
+    "title": "Sudden Kerala Monsoon Downpour",
+    "description": "Dark clouds burst over the courtyard! Rain lashes the laterite walkways.",
+    "category": "personal",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["campus"],
+    "baseWeight": 13,
+    "cooldownMinutes": 360,
+    "maxOccurrences": 2,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "wait_veranda",
+        "label": "Wait under veranda awning (20m, Focus +4)",
+        "timeCost": 20,
+        "deltas": { "focus": 4, "stress": -2 }
+      },
+      {
+        "id": "dash_through",
+        "label": "Dash through the rain (5m, Energy -10, Stress +4)",
+        "timeCost": 5,
+        "deltas": { "energy": -10, "stress": 4 }
+      },
+      {
+        "id": "buy_umbrella",
+        "label": "Grab foldable umbrella at kiosk (₹60, Stress -3)",
+        "timeCost": 5,
+        "minMoney": 60,
+        "deltas": { "money": -60, "stress": -3 }
+      }
+    ]
+  },
+  {
+    "id": "evt_bus_delay",
+    "title": "KSRTC / City Bus Delayed",
+    "description": "Roadworks near the main junction stall the morning bus.",
+    "category": "personal",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["campus", "bedroom"],
+    "baseWeight": 10,
+    "cooldownMinutes": 480,
+    "maxOccurrences": 1,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "take_auto",
+        "label": "Split an auto-rickshaw (₹50, saves time)",
+        "timeCost": 5,
+        "minMoney": 50,
+        "deltas": { "money": -50, "stress": 2 }
+      },
+      {
+        "id": "walk_briskly",
+        "label": "Walk the shortcut (25m, Energy -10)",
+        "timeCost": 25,
+        "deltas": { "energy": -10, "stress": 5 }
+      }
+    ]
+  },
+  {
+    "id": "evt_family_call",
+    "title": "Phone Call from Home",
+    "description": "Amma calls to ask if you've been eating properly and sleeping enough this exam week.",
+    "category": "personal",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["bedroom", "campus", "cafeteria"],
+    "baseWeight": 11,
+    "cooldownMinutes": 480,
+    "maxOccurrences": 2,
+    "severity": "info",
+    "choices": [
+      {
+        "id": "chat_warmly",
+        "label": "Talk properly for 15m (Stress -12, Focus +4)",
+        "timeCost": 15,
+        "deltas": { "stress": -12, "focus": 4 },
+        "decisionNote": "Took a grounding call with family."
+      },
+      {
+        "id": "promise_callback",
+        "label": "Keep it brief (5m, Stress +3)",
+        "timeCost": 5,
+        "deltas": { "stress": 3 }
+      }
+    ]
+  },
+  {
+    "id": "evt_friend_outing",
+    "title": "Rahul Wants Chai Outside Campus",
+    "description": "Rahul spots you near the courtyard: 'Come on, 30 minutes at the corner tea stall. You look wired!'",
+    "category": "personal",
+    "speakerId": "rahul",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["campus", "cafeteria"],
+    "baseWeight": 12,
+    "cooldownMinutes": 360,
+    "maxOccurrences": 2,
+    "severity": "info",
+    "choices": [
+      {
+        "id": "join_rahul",
+        "label": "Join Rahul for tea & snacks (30m, ₹30, Stress -18, Hunger -15)",
+        "timeCost": 30,
+        "minMoney": 30,
+        "deltas": { "money": -30, "stress": -18, "hunger": -15, "focus": 6 },
+        "relationshipDelta": { "npcId": "rahul", "delta": 12 },
+        "decisionNote": "Took a chai break with Rahul."
+      },
+      {
+        "id": "rain_check",
+        "label": "Politely rain-check (0m, Focus +4, Stress +3)",
+        "timeCost": 0,
+        "deltas": { "focus": 4, "stress": 3 }
+      }
+    ]
+  },
+  {
+    "id": "evt_unexpected_expense",
+    "title": "Lab Record & Printout Fee",
+    "description": "Submissions require spiral-bound printouts and index sheets from the reprography counter.",
+    "category": "personal",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["campus", "classroom", "library"],
+    "baseWeight": 9,
+    "cooldownMinutes": 600,
+    "maxOccurrences": 1,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "pay_printout",
+        "label": "Pay ₹65 at campus print shop",
+        "timeCost": 10,
+        "minMoney": 65,
+        "deltas": { "money": -65, "assignmentProgress": 6 }
+      },
+      {
+        "id": "share_stapler",
+        "label": "Borrow spare sheets from Maya (15m, Stress +4)",
+        "timeCost": 15,
+        "deltas": { "stress": 4, "assignmentProgress": 4 }
+      }
+    ]
+  },
+  {
+    "id": "evt_oversleep_scare",
+    "title": "Heavy Eyes & Alarm Temptation",
+    "description": "Fatigue hits hard. Your eyelids feel like lead as the clock ticks.",
+    "category": "personal",
+    "minDay": 1,
+    "maxDay": 3,
+    "maxEnergy": 45,
+    "validLocations": ["bedroom", "library"],
+    "baseWeight": 13,
+    "cooldownMinutes": 300,
+    "maxOccurrences": 2,
+    "severity": "warning",
+    "choices": [
+      {
+        "id": "quick_rest",
+        "label": "Shut eyes for 20m (Energy +15, Stress -6)",
+        "timeCost": 20,
+        "deltas": { "energy": 15, "stress": -6 }
+      },
+      {
+        "id": "splash_water",
+        "label": "Splash cold water & push through (5m, Focus +6, Stress +8)",
+        "timeCost": 5,
+        "deltas": { "focus": 6, "stress": 8, "energy": -4 }
+      }
+    ]
+  },
+  {
+    "id": "evt_discounted_meal",
+    "title": "Special Banana-Leaf Sadya Counter",
+    "description": "The Cafeteria Manager waves you in—fresh hot meals are half-price right now!",
+    "category": "positive",
+    "speakerId": "manager",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["cafeteria", "campus"],
+    "baseWeight": 12,
+    "cooldownMinutes": 420,
+    "maxOccurrences": 2,
+    "severity": "positive",
+    "choices": [
+      {
+        "id": "eat_special",
+        "label": "Grab the ₹30 discounted meal (20m, Energy +22, Hunger -50)",
+        "timeCost": 20,
+        "minMoney": 30,
+        "deltas": { "money": -30, "energy": 22, "hunger": -50, "stress": -8 }
+      },
+      {
+        "id": "grab_water",
+        "label": "Just grab free chilled water (5m, Energy +4, Hunger -10)",
+        "timeCost": 5,
+        "deltas": { "energy": 4, "hunger": -10 }
+      }
+    ]
+  },
+  {
+    "id": "evt_flow_state",
+    "title": "Deep Flow Breakthrough!",
+    "description": "Everything suddenly clicks—code architecture and algorithm proofs line up effortlessly.",
+    "category": "positive",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["bedroom", "library"],
+    "baseWeight": 11,
+    "cooldownMinutes": 360,
+    "maxOccurrences": 2,
+    "severity": "positive",
+    "choices": [
+      {
+        "id": "ride_flow_project",
+        "label": "Channel flow into Project (+14 Project, Focus +10)",
+        "timeCost": 15,
+        "deltas": { "projectProgress": 14, "focus": 10, "stress": -6 }
+      },
+      {
+        "id": "ride_flow_exam",
+        "label": "Channel flow into Exam Prep (+14 Prep, Focus +10)",
+        "timeCost": 15,
+        "deltas": { "academicPrep": 14, "focus": 10, "stress": -6 }
+      }
+    ]
+  },
+  {
+    "id": "evt_helpful_senior",
+    "title": "Senior Shares Past Question Trends",
+    "description": "A final-year senior in the library points out three recurring exam derivations.",
+    "category": "positive",
+    "speakerId": "maya",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["library", "campus"],
+    "baseWeight": 11,
+    "cooldownMinutes": 480,
+    "maxOccurrences": 1,
+    "severity": "positive",
+    "choices": [
+      {
+        "id": "mark_topics",
+        "label": "Bookmark those derivations (10m, Prep +16)",
+        "timeCost": 10,
+        "deltas": { "academicPrep": 16, "stress": -5 }
+      }
+    ]
+  },
+  {
+    "id": "evt_social_rabbit_hole",
+    "title": "Campus Group Chat Drama",
+    "description": "Your phone lights up with 48 unread messages debating a festival schedule rumor.",
+    "category": "personal",
+    "speakerId": "rahul",
+    "minDay": 1,
+    "maxDay": 3,
+    "validLocations": ["bedroom", "campus", "cafeteria"],
+    "baseWeight": 10,
+    "cooldownMinutes": 360,
+    "maxOccurrences": 2,
+    "severity": "info",
+    "choices": [
+      {
+        "id": "mute_chat",
+        "label": "Mute thread & stay focused (0m, Focus +6)",
+        "timeCost": 0,
+        "deltas": { "focus": 6 }
+      },
+      {
+        "id": "read_drama",
+        "label": "Scroll the thread (20m, Stress -6, Focus -12)",
+        "timeCost": 20,
+        "deltas": { "stress": -6, "focus": -12 }
+      }
+    ]
+  }
+]

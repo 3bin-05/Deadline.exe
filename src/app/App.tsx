@@ -6,6 +6,8 @@ import { TaskJournalModal } from '../components/journal/TaskJournalModal';
 import { EndGameModal } from '../components/menus/EndGameModal';
 import { PauseMenu } from '../components/menus/PauseMenu';
 import { ActivityModal } from '../components/modals/ActivityModal';
+import { EventModal } from '../components/modals/EventModal';
+import { SmartphoneModal } from '../components/phone/SmartphoneModal';
 import { useGameStore } from '../store/gameStore';
 
 interface ErrorBoundaryState {
@@ -52,8 +54,11 @@ function GameOverlayShell() {
   const setStatusBanner = useGameStore((s) => s.setStatusBanner);
   const togglePause = useGameStore((s) => s.togglePause);
   const toggleJournal = useGameStore((s) => s.toggleJournal);
+  const togglePhone = useGameStore((s) => s.togglePhone);
   const journalOpen = useGameStore((s) => s.journalOpen);
   const closeJournal = useGameStore((s) => s.closeJournal);
+  const phoneOpen = useGameStore((s) => s.phoneOpen);
+  const closePhone = useGameStore((s) => s.closePhone);
   const activeActivityModal = useGameStore((s) => s.activeActivityModal);
   const closeActivityModal = useGameStore((s) => s.closeActivityModal);
 
@@ -64,17 +69,31 @@ function GameOverlayShell() {
           closeActivityModal();
         } else if (journalOpen) {
           closeJournal();
+        } else if (phoneOpen) {
+          closePhone();
         } else {
           togglePause();
         }
       } else if (e.key === 'Tab') {
         e.preventDefault();
         toggleJournal();
+      } else if (e.key === 'f' || e.key === 'F') {
+        togglePhone();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeActivityModal, closeActivityModal, closeJournal, journalOpen, toggleJournal, togglePause]);
+  }, [
+    activeActivityModal,
+    closeActivityModal,
+    closeJournal,
+    closePhone,
+    journalOpen,
+    phoneOpen,
+    toggleJournal,
+    togglePause,
+    togglePhone,
+  ]);
 
   return (
     <>
@@ -102,10 +121,12 @@ function GameOverlayShell() {
       )}
 
       <ActivityModal />
+      <EventModal />
       <TaskJournalModal />
+      <SmartphoneModal />
       <PauseMenu />
       <EndGameModal />
-      <TouchControls onOpenTasks={toggleJournal} onTogglePause={togglePause} />
+      <TouchControls onOpenPhone={togglePhone} onOpenTasks={toggleJournal} onTogglePause={togglePause} />
     </>
   );
 }
