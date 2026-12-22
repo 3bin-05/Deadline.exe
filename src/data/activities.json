@@ -1,0 +1,155 @@
+[
+  {
+    "id": "sleep_full",
+    "name": "Full Night's Sleep",
+    "description": "Get a proper 8 hours of rest to restore energy, sharpen focus, and lower stress.",
+    "locations": ["bedroom"],
+    "durationMinutes": 480,
+    "resourceDeltas": { "energy": 70, "focus": 50, "stress": -30 },
+    "scaledByEfficiency": false
+  },
+  {
+    "id": "power_nap",
+    "name": "Power Nap",
+    "description": "Take a short 30-minute recharge without losing half the day.",
+    "locations": ["bedroom"],
+    "durationMinutes": 30,
+    "resourceDeltas": { "energy": 20, "focus": 10, "stress": -10 },
+    "scaledByEfficiency": false,
+    "cooldownMinutes": 90
+  },
+  {
+    "id": "study_bedroom",
+    "name": "Desk Study Session",
+    "description": "Review textbook chapters and past exam problems at your study desk.",
+    "locations": ["bedroom"],
+    "durationMinutes": 60,
+    "resourceDeltas": { "energy": -15, "focus": -12, "stress": 5 },
+    "progressRewards": { "academicPrep": 20 },
+    "scaledByEfficiency": true,
+    "minEnergy": 10
+  },
+  {
+    "id": "assignment_bedroom",
+    "name": "Work on Assignment",
+    "description": "Draft solutions and write up your mandatory academic assignment.",
+    "locations": ["bedroom", "library"],
+    "durationMinutes": 60,
+    "resourceDeltas": { "energy": -15, "focus": -10, "stress": 5 },
+    "progressRewards": { "assignmentProgress": 25 },
+    "scaledByEfficiency": true,
+    "minEnergy": 10
+  },
+  {
+    "id": "coding_project",
+    "name": "Code Group Project",
+    "description": "Build and test core modules for your semester software project.",
+    "locations": ["bedroom", "library"],
+    "durationMinutes": 90,
+    "resourceDeltas": { "energy": -20, "focus": -15, "stress": 8 },
+    "progressRewards": { "projectProgress": 30 },
+    "scaledByEfficiency": true,
+    "minEnergy": 12
+  },
+  {
+    "id": "review_notes",
+    "name": "Skim Reference Shelf",
+    "description": "Organize handwritten notes and formulas to boost clarity.",
+    "locations": ["bedroom"],
+    "durationMinutes": 30,
+    "resourceDeltas": { "energy": -6, "focus": 8, "stress": -4 },
+    "progressRewards": { "academicPrep": 10 },
+    "scaledByEfficiency": true
+  },
+  {
+    "id": "scroll_social",
+    "name": "Scroll Social Media",
+    "description": "Lose track of time watching reels and campus memes. Lowers stress briefly, hurts focus.",
+    "locations": ["bedroom", "campus", "cafeteria"],
+    "durationMinutes": 30,
+    "resourceDeltas": { "energy": -2, "focus": -15, "stress": -4 },
+    "scaledByEfficiency": false
+  },
+  {
+    "id": "library_deep_study",
+    "name": "Library Deep Study",
+    "description": "Quiet AC carrel and reference books make exam prep significantly faster.",
+    "locations": ["library"],
+    "durationMinutes": 60,
+    "resourceDeltas": { "energy": -12, "focus": -8, "stress": 3 },
+    "progressRewards": { "academicPrep": 28 },
+    "scaledByEfficiency": true,
+    "minEnergy": 10
+  },
+  {
+    "id": "library_research",
+    "name": "Research Assignment",
+    "description": "Use library journals and terminals to polish your assignment.",
+    "locations": ["library"],
+    "durationMinutes": 60,
+    "resourceDeltas": { "energy": -12, "focus": -8, "stress": 3 },
+    "progressRewards": { "assignmentProgress": 30 },
+    "scaledByEfficiency": true,
+    "minEnergy": 10
+  },
+  {
+    "id": "attend_lecture",
+    "name": "Attend Lecture",
+    "description": "Follow Prof. Nair's lecture, mark attendance, and take structured notes.",
+    "locations": ["classroom"],
+    "durationMinutes": 60,
+    "resourceDeltas": { "energy": -10, "focus": -8, "stress": 3 },
+    "progressRewards": { "academicPrep": 18 },
+    "scaledByEfficiency": true
+  },
+  {
+    "id": "eat_kerala_meal",
+    "name": "Cafeteria Full Meal",
+    "description": "Hot Kerala rice meal & curry. Filling and energizing.",
+    "locations": ["cafeteria"],
+    "durationMinutes": 25,
+    "resourceDeltas": { "energy": 18, "focus": 6, "stress": -6, "hunger": -50, "money": -60 },
+    "scaledByEfficiency": false,
+    "minMoney": 60
+  },
+  {
+    "id": "eat_tea_snack",
+    "name": "Chai & Pazham Pori",
+    "description": "Quick hot tea and banana fritter for a modest budget boost.",
+    "locations": ["cafeteria"],
+    "durationMinutes": 15,
+    "resourceDeltas": { "energy": 10, "focus": 5, "stress": -4, "hunger": -28, "money": -25 },
+    "scaledByEfficiency": false,
+    "minMoney": 25
+  },
+  {
+    "id": "drink_free_water",
+    "name": "Water Cooler & Biscuit",
+    "description": "Free hostel/canteen drinking water and a leftover Marie biscuit when funds are tight.",
+    "locations": ["cafeteria", "bedroom"],
+    "durationMinutes": 10,
+    "resourceDeltas": { "energy": 5, "focus": 2, "hunger": -15 },
+    "scaledByEfficiency": false,
+    "cooldownMinutes": 60
+  },
+  {
+    "id": "socialize_friends",
+    "name": "Hang Out with Friends",
+    "description": "Catch up over jokes and unwind. Great for cutting down deadline stress.",
+    "locations": ["cafeteria", "campus"],
+    "durationMinutes": 30,
+    "resourceDeltas": { "energy": -3, "focus": 6, "stress": -16 },
+    "scaledByEfficiency": false,
+    "cooldownMinutes": 60
+  },
+  {
+    "id": "campus_bench_rest",
+    "name": "Breathe Under Gulmohar",
+    "description": "Sit on the stone bench under the shade for 15 minutes to clear your head.",
+    "locations": ["campus"],
+    "durationMinutes": 15,
+    "resourceDeltas": { "energy": 6, "focus": 8, "stress": -8 },
+    "scaledByEfficiency": false,
+    "cooldownMinutes": 45
+  }
+]

@@ -13,22 +13,22 @@ test('Phase 1 movement & interaction prototype works in BedroomScene', async ({ 
   const canvas = page.locator('#phaser-container canvas');
   await expect(canvas).toBeVisible({ timeout: 15000 });
   await expect(page.locator('main[data-scene="bedroom"]')).toBeVisible({ timeout: 10000 });
+  await page.waitForTimeout(250);
 
-  // Focus page/canvas and walk toward the Laptop desk (up and slightly left)
   await canvas.click();
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(850);
+  await page.waitForTimeout(1050);
   await page.keyboard.up('KeyW');
   await page.keyboard.down('KeyA');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(320);
   await page.keyboard.up('KeyA');
 
-  // Expect contextual interact prompt to appear
   await expect(page.getByText('Laptop')).toBeVisible({ timeout: 5000 });
 
-  // Press E to interact
   await page.keyboard.press('KeyE');
-  await expect(page.getByText(/Laptop: Project coding/)).toBeVisible({ timeout: 3000 });
+  await expect(page.getByText('Laptop — Group Project & Digital Work')).toBeVisible({
+    timeout: 3000,
+  });
 
   expect(errors).toEqual([]);
   expect(failedRequests).toEqual([]);

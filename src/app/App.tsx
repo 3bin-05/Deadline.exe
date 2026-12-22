@@ -1,6 +1,9 @@
-import { Component, type ErrorInfo, type ReactNode, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useEffect, useState } from 'react';
 import { GameContainer } from './GameContainer';
 import { TouchControls } from '../components/controls/TouchControls';
+import { GameplayHud } from '../components/hud/GameplayHud';
+import { PauseMenu } from '../components/menus/PauseMenu';
+import { ActivityModal } from '../components/modals/ActivityModal';
 import { useGameStore } from '../store/gameStore';
 
 interface ErrorBoundaryState {
@@ -41,31 +44,34 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   }
 }
 
-function PrototypePromptOverlay() {
+function GameOverlayShell() {
   const interactPrompt = useGameStore((s) => s.interactPrompt);
   const statusBanner = useGameStore((s) => s.statusBanner);
   const setStatusBanner = useGameStore((s) => s.setStatusBanner);
-  const touchEnabled = useGameStore((s) => s.touchControlsEnabled);
-  const setTouchEnabled = useGameStore((s) => s.setTouchControlsEnabled);
+  const togglePause = useGameStore((s) => s.togglePause);
+  const activeActivityModal = useGameStore((s) => s.activeActivityModal);
+  const closeActivityModal = useGameStore((s) => s.closeActivityModal);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (activeActivityModal) {
+          closeActivityModal();
+        } else {
+          togglePause();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeActivityModal, closeActivityModal, togglePause]);
 
   return (
     <>
-      <div className="pointer-events-none fixed top-3 left-3 z-20 flex items-center gap-2">
-        <div className="pixel-panel px-3 py-1.5 text-xs text-slate-200 flex items-center gap-3">
-          <span className="text-amber-400 font-bold">BEDROOM</span>
-          <span className="text-slate-400">WASD/Arrows: Move • Shift: Sprint • E: Interact</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setTouchEnabled(!touchEnabled)}
-          className="pointer-events-auto pixel-btn px-2.5 py-1.5 bg-slate-800/90 text-[11px] text-slate-200 cursor-pointer"
-        >
-          {touchEnabled ? 'Touch: ON' : 'Touch: OFF'}
-        </button>
-      </div>
+      <GameplayHud />
 
       {statusBanner && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-30 pixel-panel px-4 py-2 text-xs text-sky-200 flex items-center gap-3">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-30 pixel-panel px-4 py-2 text-xs text-sky-200 flex items-center gap-3">
           <span>{statusBanner}</span>
           <button
             type="button"
@@ -85,7 +91,9 @@ function PrototypePromptOverlay() {
         </div>
       )}
 
-      <TouchControls />
+      <ActivityModal />
+      <PauseMenu />
+      <TouchControls onTogglePause={togglePause} />
     </>
   );
 }
@@ -114,7 +122,7 @@ export function App() {
         ) : (
           <>
             <GameContainer onInitError={setEngineError} />
-            <PrototypePromptOverlay />
+            <GameOverlayShell />
           </>
         )}
       </main>

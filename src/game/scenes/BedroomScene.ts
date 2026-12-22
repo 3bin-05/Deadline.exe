@@ -2,11 +2,13 @@ import Phaser from 'phaser';
 import { gameBus } from '../bridge/eventBus';
 import { InteractableManager } from '../entities/Interactable';
 import { Player } from '../entities/Player';
+import { ClockTicker } from '../systems/ClockTicker';
 import { useGameStore } from '../../store/gameStore';
 
 export class BedroomScene extends Phaser.Scene {
   private player?: Player;
   private interactables?: InteractableManager;
+  private clockTicker = new ClockTicker();
 
   constructor() {
     super({ key: 'BedroomScene' });
@@ -14,6 +16,7 @@ export class BedroomScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#0e1118');
+    this.clockTicker.reset();
 
     const map = this.make.tilemap({ key: 'bedroom_map' });
     const tileset = map.addTilesetImage('interior_tiles', 'interior_tiles');
@@ -65,19 +68,22 @@ export class BedroomScene extends Phaser.Scene {
     gameBus.emit('SCENE_READY', { scene: 'bedroom' });
   }
 
+  private playInteractSound(): void {
+    if (this.cache.audio.exists('sfx_interact')) {
+      try {
+        const audio = useGameStore.getState().audio;
+        if (!audio.muted) {
+          this.sound.play('sfx_interact', { volume: audio.sfxVolume * 0.5 });
+        }
+      } catch {
+        // Ignore browser autoplay restrictions before gesture
+      }
+    }
+  }
+
   private registerBedroomInteractables(): void {
     if (!this.interactables) return;
-
-    const showBanner = (msg: string) => {
-      useGameStore.getState().setStatusBanner(msg);
-      if (this.sound.get('sfx_interact') || this.cache.audio.exists('sfx_interact')) {
-        try {
-          this.sound.play('sfx_interact', { volume: 0.35 });
-        } catch {
-          // Ignore autoplay-blocked audio prior to user unlock
-        }
-      }
-    };
+    const store = useGameStore.getState();
 
     this.interactables.register({
       id: 'bedroom_bed',
@@ -86,17 +92,29 @@ export class BedroomScene extends Phaser.Scene {
       x: 2 * 32 + 16,
       y: 3 * 32 + 16,
       radius: 52,
-      onInteract: () => showBanner('Bed: Sleep or Nap actions will arrive in Phase 2.'),
+      onInteract: () => {
+        this.playInteractSound();
+        store.openActivityModal({
+          title: 'Bed — Rest & Sleep',
+          activityIds: ['power_nap', 'sleep_full'],
+        });
+      },
     });
 
     this.interactables.register({
       id: 'bedroom_study_desk',
       label: 'Study Desk',
-      actionHint: 'Study / Work on Assignment',
+      actionHint: 'Study / Assignment',
       x: 5 * 32 + 16,
       y: 2 * 32 + 24,
       radius: 48,
-      onInteract: () => showBanner('Study Desk: Textbook & assignment work ready in Phase 2.'),
+      onInteract: () => {
+        this.playInteractSound();
+        store.openActivityModal({
+          title: 'Study Desk — Academics',
+          activityIds: ['study_bedroom', 'assignment_bedroom'],
+        });
+      },
     });
 
     this.interactables.register({
@@ -106,17 +124,29 @@ export class BedroomScene extends Phaser.Scene {
       x: 7 * 32 + 16,
       y: 2 * 32 + 24,
       radius: 48,
-      onInteract: () => showBanner('Laptop: Project coding & submissions unlock in Phase 2.'),
+      onInteract: () => {
+        this.playInteractSound();
+        store.openActivityModal({
+          title: 'Laptop — Group Project & Digital Work',
+          activityIds: ['coding_project', 'scroll_social'],
+        });
+      },
     });
 
     this.interactables.register({
       id: 'bedroom_bookshelf',
       label: 'Bookshelf',
-      actionHint: 'Review Semester Notes',
+      actionHint: 'Skim Reference Notes',
       x: 10 * 32 + 32,
       y: 2 * 32 + 24,
       radius: 52,
-      onInteract: () => showBanner('Bookshelf: Stack of semester textbooks and sticky notes.'),
+      onInteract: () => {
+        this.playInteractSound();
+        store.openActivityModal({
+          title: 'Bookshelf — Quick Review',
+          activityIds: ['review_notes', 'drink_free_water'],
+        });
+      },
     });
 
     this.interactables.register({
@@ -126,11 +156,17 @@ export class BedroomScene extends Phaser.Scene {
       x: 8 * 32 + 16,
       y: 10 * 32 + 16,
       radius: 48,
-      onInteract: () => showBanner('Front Door: Campus transition opens in Phase 4!'),
+      onInteract: () => {
+        this.playInteractSound();
+        useGameStore
+          .getState()
+          .setStatusBanner('Campus courtyard opens in Phase 4! Use your desk/laptop/bed for now.');
+      },
     });
   }
 
-  update(): void {
+  update(_time: number, delta: number): void {
+    this.clockTicker.tick(delta);
     if (!this.player) return;
     this.player.updateMovement();
     this.interactables?.update(this.player.x, this.player.y);
