@@ -2,6 +2,8 @@ import { Component, type ErrorInfo, type ReactNode, useEffect, useState } from '
 import { GameContainer } from './GameContainer';
 import { TouchControls } from '../components/controls/TouchControls';
 import { GameplayHud } from '../components/hud/GameplayHud';
+import { TaskJournalModal } from '../components/journal/TaskJournalModal';
+import { EndGameModal } from '../components/menus/EndGameModal';
 import { PauseMenu } from '../components/menus/PauseMenu';
 import { ActivityModal } from '../components/modals/ActivityModal';
 import { useGameStore } from '../store/gameStore';
@@ -49,6 +51,9 @@ function GameOverlayShell() {
   const statusBanner = useGameStore((s) => s.statusBanner);
   const setStatusBanner = useGameStore((s) => s.setStatusBanner);
   const togglePause = useGameStore((s) => s.togglePause);
+  const toggleJournal = useGameStore((s) => s.toggleJournal);
+  const journalOpen = useGameStore((s) => s.journalOpen);
+  const closeJournal = useGameStore((s) => s.closeJournal);
   const activeActivityModal = useGameStore((s) => s.activeActivityModal);
   const closeActivityModal = useGameStore((s) => s.closeActivityModal);
 
@@ -57,21 +62,26 @@ function GameOverlayShell() {
       if (e.key === 'Escape') {
         if (activeActivityModal) {
           closeActivityModal();
+        } else if (journalOpen) {
+          closeJournal();
         } else {
           togglePause();
         }
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        toggleJournal();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeActivityModal, closeActivityModal, togglePause]);
+  }, [activeActivityModal, closeActivityModal, closeJournal, journalOpen, toggleJournal, togglePause]);
 
   return (
     <>
       <GameplayHud />
 
       {statusBanner && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-30 pixel-panel px-4 py-2 text-xs text-sky-200 flex items-center gap-3">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-30 pixel-panel px-4 py-2 text-xs text-sky-200 flex items-center gap-3">
           <span>{statusBanner}</span>
           <button
             type="button"
@@ -92,8 +102,10 @@ function GameOverlayShell() {
       )}
 
       <ActivityModal />
+      <TaskJournalModal />
       <PauseMenu />
-      <TouchControls onTogglePause={togglePause} />
+      <EndGameModal />
+      <TouchControls onOpenTasks={toggleJournal} onTogglePause={togglePause} />
     </>
   );
 }

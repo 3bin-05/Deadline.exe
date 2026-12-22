@@ -19,6 +19,8 @@ export class InteractableManager {
   private indicator: Phaser.GameObjects.Container;
   private indicatorText: Phaser.GameObjects.Text;
   private eKey: Phaser.Input.Keyboard.Key | null = null;
+  private keyInteractQueued = false;
+  private onKeyDownHandler: () => void;
 
   constructor(scene: Phaser.Scene) {
     const bg = scene.add.rectangle(0, 0, 22, 16, 0x0f172a, 0.92).setStrokeStyle(1, 0xf59e0b);
@@ -34,8 +36,15 @@ export class InteractableManager {
     this.indicator.setDepth(9999);
     this.indicator.setVisible(false);
 
+    this.onKeyDownHandler = () => {
+      if (!useGameStore.getState().inputBlocked) {
+        this.keyInteractQueued = true;
+      }
+    };
+
     if (scene.input.keyboard) {
       this.eKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+      this.eKey.on('down', this.onKeyDownHandler);
     }
   }
 
@@ -46,6 +55,7 @@ export class InteractableManager {
   clear(): void {
     this.items = [];
     this.activeItem = null;
+    this.keyInteractQueued = false;
     this.indicator.setVisible(false);
     useGameStore.getState().setInteractPrompt(null);
     gameBus.emit('INTERACT_PROMPT', null);
@@ -58,6 +68,7 @@ export class InteractableManager {
         this.indicator.setVisible(false);
         useGameStore.getState().setInteractPrompt(null);
       }
+      this.keyInteractQueued = false;
       consumeVirtualInteract();
       return;
     }
@@ -95,18 +106,24 @@ export class InteractableManager {
     if (closest) {
       this.indicator.setPosition(closest.x, closest.y - 24);
       this.indicator.setVisible(true);
-      const justPressedE = this.eKey ? Phaser.Input.Keyboard.JustDown(this.eKey) : false;
+      const justPressedE =
+        this.keyInteractQueued || (this.eKey ? Phaser.Input.Keyboard.JustDown(this.eKey) : false);
+      this.keyInteractQueued = false;
       const virtualPressed = consumeVirtualInteract();
       if (justPressedE || virtualPressed) {
         closest.onInteract();
       }
     } else {
       this.indicator.setVisible(false);
+      this.keyInteractQueued = false;
       consumeVirtualInteract();
     }
   }
 
   destroy(): void {
+    if (this.eKey) {
+      this.eKey.off('down', this.onKeyDownHandler);
+    }
     this.clear();
     this.indicator.destroy(true);
   }

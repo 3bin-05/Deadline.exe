@@ -113,6 +113,7 @@ export class BedroomScene extends Phaser.Scene {
         store.openActivityModal({
           title: 'Study Desk — Academics',
           activityIds: ['study_bedroom', 'assignment_bedroom'],
+          submittableTaskIds: ['task_assignment', 'task_exam'],
         });
       },
     });
@@ -129,6 +130,7 @@ export class BedroomScene extends Phaser.Scene {
         store.openActivityModal({
           title: 'Laptop — Group Project & Digital Work',
           activityIds: ['coding_project', 'scroll_social'],
+          submittableTaskIds: ['task_project'],
         });
       },
     });

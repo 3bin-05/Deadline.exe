@@ -1,5 +1,6 @@
-import { Clock, X } from 'lucide-react';
+import { CheckCircle2, Clock, X } from 'lucide-react';
 import { previewActivity } from '../../game/systems/ActivitySystem';
+import { canSubmitTask } from '../../game/systems/TaskSystem';
 import { useGameStore } from '../../store/gameStore';
 
 function formatDeltaBadge(label: string, val: number | undefined, invertGood = false) {
@@ -25,10 +26,17 @@ export function ActivityModal() {
   const resources = useGameStore((s) => s.resources);
   const totalMinutes = useGameStore((s) => s.totalMinutes);
   const cooldowns = useGameStore((s) => s.cooldowns);
+  const tasks = useGameStore((s) => s.tasks);
+  const currentScene = useGameStore((s) => s.currentScene);
   const closeActivityModal = useGameStore((s) => s.closeActivityModal);
   const runActivity = useGameStore((s) => s.runActivity);
+  const submitTaskById = useGameStore((s) => s.submitTaskById);
 
   if (!modal) return null;
+
+  const submittableTasks = (modal.submittableTaskIds ?? [])
+    .map((id) => tasks.find((t) => t.id === id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   return (
     <div
@@ -51,6 +59,45 @@ export function ActivityModal() {
         </div>
 
         <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+          {submittableTasks.map((task) => {
+            const check = canSubmitTask(task, currentScene);
+            return (
+              <div
+                key={task.id}
+                className="border border-emerald-600/50 bg-emerald-950/25 p-3 flex items-center justify-between gap-3"
+              >
+                <div>
+                  <div className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {task.name} ({task.currentProgress}%)
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {task.status === 'submitted'
+                      ? 'Already submitted!'
+                      : check.ok
+                        ? 'Ready for final submission.'
+                        : check.reason}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={!check.ok}
+                  onClick={() => {
+                    const res = submitTaskById(task.id);
+                    if (res.ok) closeActivityModal();
+                  }}
+                  className={`pixel-btn px-3 py-1.5 text-xs font-bold shrink-0 ${
+                    check.ok
+                      ? 'bg-emerald-500 text-slate-950 cursor-pointer'
+                      : 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+                  }`}
+                >
+                  {task.category === 'exam' ? 'Take Exam' : 'Submit'}
+                </button>
+              </div>
+            );
+          })}
+
           {modal.activityIds.map((id) => {
             const preview = previewActivity(id, resources, totalMinutes, cooldowns);
             if (!preview) return null;
