@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" shape-rendering="crispEdges">
+  <defs>
+    <filter id="pixelShadow" x="0" y="0" width="120%" height="120%">
+      <feOffset dx="4" dy="5" in="SourceAlpha" result="off" />
+      <feFlood flood-color="#090d16" result="col" />
+      <feComposite in="col" in2="off" operator="in" result="sh" />
+      <feMerge>
+        <feMergeNode in="sh" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Retro arcade banner plaque -->
+  <rect x="4" y="4" width="412" height="88" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="4" />
+  <rect x="8" y="8" width="404" height="80" rx="4" fill="#141b2d" stroke="#f59e0b" stroke-width="3" />
+  <!-- Corner bolts -->
+  <circle cx="18" cy="18" r="3" fill="#fbbf24" />
+  <circle cx="402" cy="18" r="3" fill="#fbbf24" />
+  <circle cx="18" cy="78" r="3" fill="#fbbf24" />
+  <circle cx="402" cy="78" r="3" fill="#fbbf24" />
+
+  <!-- Classic Mario-style multicolor extruded pixel-arcade letters -->
+  <g filter="url(#pixelShadow)" font-family="'Courier New', ui-monospace, monospace" font-weight="900" font-size="38" letter-spacing="2">
+    <text x="34" y="56" fill="#ef4444" stroke="#090d16" stroke-width="5" paint-order="stroke">D</text>
+    <text x="64" y="56" fill="#22c55e" stroke="#090d16" stroke-width="5" paint-order="stroke">E</text>
+    <text x="94" y="56" fill="#fbbf24" stroke="#090d16" stroke-width="5" paint-order="stroke">A</text>
+    <text x="124" y="56" fill="#38bdf8" stroke="#090d16" stroke-width="5" paint-order="stroke">D</text>
+    <text x="154" y="56" fill="#ef4444" stroke="#090d16" stroke-width="5" paint-order="stroke">L</text>
+    <text x="182" y="56" fill="#22c55e" stroke="#090d16" stroke-width="5" paint-order="stroke">I</text>
+    <text x="208" y="56" fill="#fbbf24" stroke="#090d16" stroke-width="5" paint-order="stroke">N</text>
+    <text x="238" y="56" fill="#38bdf8" stroke="#090d16" stroke-width="5" paint-order="stroke">E</text>
+    <text x="266" y="56" fill="#ffffff" stroke="#090d16" stroke-width="5" paint-order="stroke">.</text>
+    <text x="288" y="56" fill="#ef4444" stroke="#090d16" stroke-width="5" paint-order="stroke">E</text>
+    <text x="318" y="56" fill="#fbbf24" stroke="#090d16" stroke-width="5" paint-order="stroke">X</text>
+    <text x="348" y="56" fill="#22c55e" stroke="#090d16" stroke-width="5" paint-order="stroke">E</text>
+  </g>
+
+  <!-- Mini '?' Question Block accent on right -->
+  <g transform="translate(376, 30)">
+    <rect x="0" y="0" width="24" height="24" fill="#090d16" />
+    <rect x="2" y="2" width="20" height="20" fill="#f59e0b" />
+    <rect x="2" y="2" width="20" height="2" fill="#fde68a" />
+    <rect x="2" y="20" width="20" height="2" fill="#92400e" />
+    <text x="12" y="18" text-anchor="middle" font-family="monospace" font-weight="900" font-size="16" fill="#ffffff">!</text>
+  </g>
+
+  <text x="210" y="77" text-anchor="middle" font-family="monospace" font-weight="700" font-size="10" fill="#fde68a" letter-spacing="2">
+    EVERYTHING IS DUE. TIME ISN'T UNLIMITED.
+  </text>
+</svg>

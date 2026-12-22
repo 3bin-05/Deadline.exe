@@ -12,7 +12,7 @@ test('Phase 7 Main Menu, Controls, Credits, and Settings Accessibility controls 
   await page.goto('/');
   const menu = page.getByRole('region', { name: 'Main Menu' });
   await expect(menu).toBeVisible({ timeout: 15000 });
-  await expect(menu.getByText(/DEADLINE/)).toBeVisible();
+  await expect(menu.getByRole('img', { name: 'DEADLINE.EXE' })).toBeVisible();
 
   await menu.getByRole('button', { name: 'Controls' }).click();
   await expect(menu.getByText(/How to Survive the Week/)).toBeVisible();

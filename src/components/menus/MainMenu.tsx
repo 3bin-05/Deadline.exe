@@ -30,12 +30,12 @@ export function MainMenu() {
           <div className="inline-block px-2 py-0.5 text-[10px] font-bold bg-amber-500/20 border border-amber-400 text-amber-300 tracking-widest">
             LARPATHON 2026 • STUDENT SURVIVAL RPG
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-wider text-amber-400">
-            DEADLINE<span className="text-sky-400">.EXE</span>
-          </h1>
-          <p className="text-xs text-slate-300 italic">
-            Everything is due. Time isn&apos;t unlimited.
-          </p>
+          <img
+            src="/logo.svg"
+            alt="DEADLINE.EXE"
+            className="mx-auto w-full max-w-[360px] h-auto"
+          />
+          <h1 className="sr-only">DEADLINE.EXE</h1>
           {(bestScore > 0 || unlockedEndings.length > 0) && (
             <div className="flex items-center justify-center gap-4 pt-1 text-[11px] text-emerald-300">
               <span className="flex items-center gap-1">
