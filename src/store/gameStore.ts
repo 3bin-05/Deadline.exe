@@ -24,6 +24,7 @@ import {
 } from '../game/systems/TaskSystem';
 import { CAMPAIGN_START_MINUTES, deriveGameTime } from '../game/systems/TimeSystem';
 import { clamp } from '../simulation/productivity';
+import { createStartingResources, DIFFICULTY_CONFIGS } from '../simulation/rules';
 import {
   computeCampaignScore,
   evaluateEnding,
@@ -689,12 +690,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   runActivity: (activityId, bonusMultiplier = 1) => {
     const state = get();
+    const diffMult = DIFFICULTY_CONFIGS[state.difficulty].drainMultiplier;
     const result = executeActivitySimulation(
       activityId,
       state.resources,
       state.totalMinutes,
       state.cooldowns,
-      bonusMultiplier
+      bonusMultiplier / (diffMult > 1 ? 1.05 : 1)
     );
 
     if (!result.ok) {
@@ -1049,6 +1051,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const rng = new SeededRandom(seed);
     const tasks = createInitialTasks(mode);
     const scheduler = buildInitialScheduler(mode, tasks);
+    const startingResources = createStartingResources(difficulty);
     set({
       screen: 'playing',
       campaignMode: mode,
@@ -1057,7 +1060,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       rngState: rng.getState(),
       currentScene: 'bedroom',
       totalMinutes: CAMPAIGN_START_MINUTES,
-      resources: { ...INITIAL_RESOURCES },
+      resources: startingResources,
       tasks,
       scheduler,
       activeLectureId: null,
@@ -1071,7 +1074,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       relationships: { arjun: 60, maya: 55, rahul: 60, nair: 50, manager: 55 },
       phoneNotifications: createInitialNotifications(),
       focusModeEnabled: false,
-      wellBeingWeightedSum: computeWellBeingScore(INITIAL_RESOURCES),
+      wellBeingWeightedSum: computeWellBeingScore(startingResources),
       wellBeingTrackedMinutes: 1,
       delegatedCount: 0,
       plannedAheadFlags: 0,
